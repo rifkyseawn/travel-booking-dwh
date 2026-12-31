@@ -1,0 +1,2 @@
+refund_id,payment_id,requested_at_utc,resolved_at_utc,status,amount_cents
+R4,P2,2025-01-14T01:00:00Z,2025-01-14T02:00:00Z,SUCCEEDED,8000

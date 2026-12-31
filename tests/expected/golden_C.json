@@ -1,0 +1,16 @@
+{
+  "scenario": "golden_C_rejected",
+  "batches": ["A", "B", "C"],
+  "cutoff_utc": "2025-01-15T00:00:00Z",
+  "expected_status": "FAILED",
+  "standalone_exit_code": 3,
+  "check_id": "T10",
+  "reason_code": "OVER_REFUND",
+  "offending_payment_id": "P2",
+  "offending_refund_id": "R4",
+  "captured_cents": 10000,
+  "attempted_cumulative_refund_cents": 11000,
+  "overage_cents": 1000,
+  "active_release_remains_batch": "B",
+  "active_release_net_cents": 32000
+}

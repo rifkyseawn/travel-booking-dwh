@@ -1,0 +1,192 @@
+schema_version: 1
+records:
+  identity:
+    key: [dataset_id]
+    required_fields:
+      - schema_version
+      - dataset_id
+      - mode
+      - identity_hash
+      - settings
+      - base_digest
+    nullable_fields:
+      - generator_version
+  public_acquisition_companion:
+    key: [file_sha256, variant]
+    required_fields:
+      - schema_version
+      - source_url
+      - variant
+      - period
+      - access_kind
+      - accessed_at_utc
+      - file_sha256
+      - bytes
+      - members
+      - original_headers
+      - normalized_map
+      - header_hash
+      - input_rows
+      - source_scope
+      - transport_evidence
+      - rights_note
+      - reference_totals
+    nullable_fields:
+      - final_url
+      - last_modified
+      - etag
+  feed_manifest:
+    key: [batch_id, feed]
+    required_fields:
+      - schema_version
+      - dataset_id
+      - batch_id
+      - feed
+      - source_system
+      - cutoff_utc
+      - scheduled_at_utc
+      - delivered_at_utc
+      - receipt_plan
+      - period_start
+      - period_end
+      - rows
+      - files
+      - header
+      - content_hash
+    nullable_fields:
+      - source_url
+      - accessed_on
+      - acquisition_hash
+  file_entry:
+    key: [path]
+    required_fields:
+      - path
+      - kind
+      - sha256
+      - bytes
+      - rows
+    nullable_fields: []
+  batch_manifest:
+    key: [batch_id]
+    required_fields:
+      - schema_version
+      - dataset_id
+      - batch_id
+      - identity_hash
+      - cutoff_utc
+      - feeds
+      - batch_hash
+    nullable_fields:
+      - replaces_batch_id
+  disposition:
+    key: [batch_id, feed, source_file, source_row_number]
+    required_fields:
+      - schema_version
+      - batch_id
+      - feed
+      - source_file
+      - source_row_number
+      - disposition
+    nullable_fields:
+      - reason_code
+      - winner_locator
+      - payload_hash
+  quarantine:
+    key: [run_id, feed, batch_id, source_file, source_row_number, reason_code]
+    required_fields:
+      - schema_version
+      - run_id
+      - feed
+      - batch_id
+      - reason_code
+      - evidence_path
+      - observed
+      - expected
+    nullable_fields:
+      - source_file
+      - source_row_number
+      - business_key
+  impact:
+    key: [run_id, entity, key, side]
+    required_fields:
+      - schema_version
+      - run_id
+      - entity
+      - key
+      - side
+      - reasons
+    nullable_fields: []
+  run_journal:
+    key: [run_id, step_no]
+    required_fields:
+      - schema_version
+      - run_id
+      - dataset_id
+      - operation
+      - stage
+      - status
+      - step_no
+      - started_at_utc
+      - parameters
+      - counts_by_feed
+      - evidence
+    nullable_fields:
+      - batch_id
+      - parent_release
+      - release_id
+      - git_revision
+      - finished_at_utc
+      - data_cutoff_utc
+      - input_rows
+      - duplicates
+      - quarantined_rows
+      - output_rows
+      - changed_keys
+      - error_summary
+      - reason_code
+  check_result:
+    key: [run_id, check_id]
+    required_fields:
+      - schema_version
+      - run_id
+      - check_id
+      - dataset_id
+      - status
+      - severity
+      - checked_at_utc
+      - observed
+      - expected
+    nullable_fields:
+      - batch_id
+      - release_id
+      - population
+      - failures
+      - threshold
+      - reason_code
+      - evidence_path
+  release_manifest:
+    key: [release_id]
+    required_fields:
+      - schema_version
+      - dataset_id
+      - release_id
+      - identity_hash
+      - transform_hash
+      - business_digest
+      - cutoff_utc
+      - watermark_utc
+      - accepted
+      - inventory
+      - checks
+      - run_id
+    nullable_fields:
+      - parent_release
+  current_pointer:
+    key: [dataset_id]
+    required_fields:
+      - schema_version
+      - dataset_id
+      - release_id
+      - release_hash
+      - generation
+    nullable_fields: []

@@ -1,0 +1,176 @@
+version: 2
+
+models:
+  - name: stg_flights
+    description: Typed staging view for flights retaining all physical rows and admission dispositions (1:1 with raw_flights).
+    columns:
+      - name: physical_pk
+        description: Composite physical key (batch_id|source_file|source_row_number).
+        data_tests:
+          - not_null
+          - unique
+      - name: disposition
+        description: Admission disposition (ACCEPTED, REPLAY, or QUARANTINED).
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["ACCEPTED", "REPLAY", "QUARANTINED"]
+
+  - name: stg_customer_versions
+    description: Typed staging view for customer_versions retaining all physical rows and admission dispositions.
+    columns:
+      - name: physical_pk
+        description: Composite physical key.
+        data_tests:
+          - not_null
+          - unique
+
+  - name: stg_promotions
+    description: Typed staging view for promotions retaining all physical rows and admission dispositions.
+    columns:
+      - name: physical_pk
+        description: Composite physical key.
+        data_tests:
+          - not_null
+          - unique
+
+  - name: stg_bookings
+    description: Typed staging view for bookings retaining all physical rows and admission dispositions.
+    columns:
+      - name: physical_pk
+        description: Composite physical key.
+        data_tests:
+          - not_null
+          - unique
+
+  - name: stg_payments
+    description: Typed staging view for payments retaining all physical rows and admission dispositions.
+    columns:
+      - name: physical_pk
+        description: Composite physical key.
+        data_tests:
+          - not_null
+          - unique
+
+  - name: stg_refunds
+    description: Typed staging view for refunds retaining all physical rows and admission dispositions.
+    columns:
+      - name: physical_pk
+        description: Composite physical key.
+        data_tests:
+          - not_null
+          - unique
+
+  - name: stg_booking_events
+    description: Typed staging view for booking_events retaining all physical rows and admission dispositions.
+    columns:
+      - name: physical_pk
+        description: Composite physical key.
+        data_tests:
+          - not_null
+          - unique
+
+  - name: src_flights
+    description: Deduplicated accepted winners for scheduled flight legs (grain 1 row per flight_id).
+    columns:
+      - name: flight_id
+        description: Unique flight leg identifier.
+        data_tests:
+          - not_null
+          - unique
+      - name: payload_hash
+        description: Canonical SHA-256 business payload digest.
+        data_tests:
+          - not_null
+
+  - name: src_customer_versions
+    description: Deduplicated accepted winners for customer SCD2 change records (grain 1 row per customer_id + effective_from_utc).
+    columns:
+      - name: customer_version_pk
+        description: Canonical key string for (customer_id, effective_from_utc).
+        data_tests:
+          - not_null
+          - unique
+      - name: customer_id
+        description: Stable customer identifier.
+        data_tests:
+          - not_null
+      - name: effective_from_utc
+        description: Inclusive UTC effective start timestamp.
+        data_tests:
+          - not_null
+      - name: payload_hash
+        description: Canonical SHA-256 business payload digest.
+        data_tests:
+          - not_null
+
+  - name: src_promotions
+    description: Deduplicated accepted winners for promotional offers (grain 1 row per promo_id).
+    columns:
+      - name: promo_id
+        description: Unique promotion identifier.
+        data_tests:
+          - not_null
+          - unique
+      - name: promo_code
+        description: Unique uppercase promo code.
+        data_tests:
+          - not_null
+          - unique
+      - name: payload_hash
+        description: Canonical SHA-256 business payload digest.
+        data_tests:
+          - not_null
+
+  - name: src_bookings
+    description: Deduplicated accepted winners for bookings (grain 1 row per booking_id).
+    columns:
+      - name: booking_id
+        description: Unique booking identifier.
+        data_tests:
+          - not_null
+          - unique
+      - name: payload_hash
+        description: Canonical SHA-256 business payload digest.
+        data_tests:
+          - not_null
+
+  - name: src_payments
+    description: Deduplicated accepted winners for final payment attempts (grain 1 row per payment_id).
+    columns:
+      - name: payment_id
+        description: Unique payment attempt identifier.
+        data_tests:
+          - not_null
+          - unique
+      - name: payload_hash
+        description: Canonical SHA-256 business payload digest.
+        data_tests:
+          - not_null
+
+  - name: src_refunds
+    description: Deduplicated accepted winners for final refund requests (grain 1 row per refund_id).
+    columns:
+      - name: refund_id
+        description: Unique refund request identifier.
+        data_tests:
+          - not_null
+          - unique
+      - name: payload_hash
+        description: Canonical SHA-256 business payload digest.
+        data_tests:
+          - not_null
+
+  - name: src_booking_events
+    description: Deduplicated accepted winners for booking lifecycle transitions (grain 1 row per event_id).
+    columns:
+      - name: event_id
+        description: Unique event identifier.
+        data_tests:
+          - not_null
+          - unique
+      - name: payload_hash
+        description: Canonical SHA-256 business payload digest.
+        data_tests:
+          - not_null

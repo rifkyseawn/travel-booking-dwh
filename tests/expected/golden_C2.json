@@ -1,0 +1,43 @@
+{
+  "scenario": "golden_C2_isolated",
+  "batches": ["A", "B", "C2"],
+  "replaces_batch_id": "C",
+  "cutoff_utc": "2025-01-15T00:00:00Z",
+  "summary": {
+    "bookings_created": 5,
+    "bookings_paid": 4,
+    "attempts_unique": 6,
+    "attempts_succeeded": 4,
+    "attempts_failed": 2,
+    "refund_requests_unique": 5,
+    "refund_requests_succeeded": 4,
+    "refund_requests_failed": 1,
+    "k01_paid_cents": 50000,
+    "effective_refund_cents": 25000,
+    "k02_net_cents": 25000,
+    "b1_net_cents": 0,
+    "cohort_net_by_day": {
+      "2025-01-01": 20000,
+      "2025-01-02": 0,
+      "2025-01-03": 5000
+    },
+    "k03_jan10_net_flow_cents": -3000,
+    "k03_jan14_net_flow_cents": -7000,
+    "k06_refunded_paid_num": 2,
+    "k06_paid_den": 4,
+    "k07_refund_num": 25000,
+    "k07_paid_den": 50000,
+    "k08_resolution_seconds_num": 36000,
+    "k08_refund_count_den": 4,
+    "k08_hours": 2.5
+  },
+  "mart_cashflow_daily_jan14": {
+    "transaction_date_utc": "2025-01-14",
+    "method": "CARD",
+    "capture_cents": 0,
+    "refund_cents": 7000,
+    "net_flow_cents": -7000,
+    "successful_refund_count": 1,
+    "resolution_seconds": 3600
+  }
+}

@@ -1,0 +1,29 @@
+schema_version: 1
+feed: customer_versions
+grain: One customer attribute version effective from effective_from_utc
+primary_key:
+  - customer_id
+  - effective_from_utc
+columns:
+  - name: customer_id
+    type: s
+    nullable: false
+    rule: id
+    description: Stable customer account identifier across SCD2 versions
+  - name: effective_from_utc
+    type: t
+    nullable: false
+    whole_seconds_only: false
+    description: Inclusive UTC effective start timestamp for this customer version
+  - name: tier
+    type: s
+    nullable: false
+    enum:
+      - BASIC
+      - GOLD
+    description: Customer loyalty tier at effective_from_utc
+  - name: home_market
+    type: s
+    nullable: false
+    rule: market_code
+    description: Two-letter uppercase home market code

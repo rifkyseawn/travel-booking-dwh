@@ -1,0 +1,47 @@
+# Local secrets and environment files
+.env
+.env.*
+!.env.example
+
+# Virtual environments and local tool bootstrap
+.venv/
+.bootstrap/
+venv/
+env/
+
+# Python bytecode, packaging, and tool caches
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Local runtime state, databases, and downloaded public data
+var/
+data/inbox/
+*.duckdb
+*.duckdb.wal
+*.db
+*.sqlite
+*.sqlite3
+
+# dbt generated output and local profiles
+warehouse/target/
+warehouse/logs/
+warehouse/dbt_packages/
+warehouse/profiles.yml
+
+# Large local cloud exports
+cloud/exports/
+
+# OS noise
+.DS_Store
+Thumbs.db
+Desktop.ini

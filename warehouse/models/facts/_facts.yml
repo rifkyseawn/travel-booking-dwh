@@ -1,0 +1,234 @@
+version: 2
+
+models:
+  - name: fact_flight_operations
+    description: Atomic scheduled flight leg operations fact including unbooked legs (grain 1 row per flight_id).
+    columns:
+      - name: flight_id
+        description: Unique scheduled leg primary key.
+        data_tests:
+          - not_null
+          - unique
+      - name: flight_date_local
+        description: Scheduled departure date in origin local calendar.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_day
+      - name: airline_sk
+        description: Foreign key to dim_airline.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_airline')
+                field: airline_sk
+      - name: origin_airport_sk
+        description: Foreign key to dim_airport for origin.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_airport')
+                field: airport_sk
+      - name: destination_airport_sk
+        description: Foreign key to dim_airport for destination.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_airport')
+                field: airport_sk
+      - name: outcome
+        description: Exclusive leg outcome classification (CANCELLED, DIVERTED, UNKNOWN, DELAYED, ON_TIME).
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["CANCELLED", "DIVERTED", "UNKNOWN", "DELAYED", "ON_TIME"]
+      - name: eligible_arrival
+        description: True iff leg is neither cancelled nor diverted and has non-null arrival delay.
+        data_tests:
+          - not_null
+      - name: delayed_arrival
+        description: True iff eligible_arrival and signed arr_delay_min >= 15.
+        data_tests:
+          - not_null
+
+  - name: fact_bookings
+    description: Atomic passenger-segment booking fact with historical SCD2 customer_sk and promo_sk (grain 1 row per booking_id).
+    columns:
+      - name: booking_id
+        description: Unique booking primary key.
+        data_tests:
+          - not_null
+          - unique
+      - name: customer_id
+        description: Stable customer identifier retained for repeat-customer analysis across versions.
+        data_tests:
+          - not_null
+      - name: flight_id
+        description: Foreign key to fact_flight_operations.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('fact_flight_operations')
+                field: flight_id
+      - name: booking_date_utc
+        description: UTC booking creation date foreign key to dim_date.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_day
+      - name: customer_sk
+        description: Historical SCD2 foreign key to dim_customer as-of booked_at_utc.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_customer')
+                field: customer_sk
+      - name: promo_sk
+        description: Foreign key to dim_promotion (NO_PROMO sentinel when promo_id is null).
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_promotion')
+                field: promo_sk
+      - name: currency
+        description: Fixed USD currency code.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["USD"]
+
+  - name: fact_payments
+    description: Atomic final payment attempt fact including failed attempts (grain 1 row per payment_id).
+    columns:
+      - name: payment_id
+        description: Unique payment attempt primary key.
+        data_tests:
+          - not_null
+          - unique
+      - name: booking_id
+        description: Foreign key to fact_bookings.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('fact_bookings')
+                field: booking_id
+      - name: attempt_date_utc
+        description: UTC payment attempt date foreign key to dim_date.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_day
+      - name: method_sk
+        description: Foreign key to dim_payment_method.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_payment_method')
+                field: method_sk
+      - name: status
+        description: Final payment attempt status (SUCCEEDED or FAILED).
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["SUCCEEDED", "FAILED"]
+
+  - name: fact_refunds
+    description: Atomic final refund request fact including failed requests with zero effective cents (grain 1 row per refund_id).
+    columns:
+      - name: refund_id
+        description: Unique refund request primary key.
+        data_tests:
+          - not_null
+          - unique
+      - name: payment_id
+        description: Foreign key to fact_payments.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('fact_payments')
+                field: payment_id
+      - name: request_date_utc
+        description: UTC refund request date foreign key to dim_date.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_day
+      - name: resolution_date_utc
+        description: UTC refund resolution date foreign key to dim_date.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_day
+      - name: status
+        description: Final refund request status (SUCCEEDED or FAILED).
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["SUCCEEDED", "FAILED"]
+      - name: effective_refund_cents
+        description: Effective refund cents (amount_cents on SUCCEEDED, 0 on FAILED).
+        data_tests:
+          - not_null
+      - name: resolution_seconds
+        description: Elapsed seconds between requested_at_utc and resolved_at_utc.
+        data_tests:
+          - not_null
+
+  - name: fact_booking_status_events
+    description: Atomic booking status transition fact (grain 1 row per event_id; alternate key booking_id + sequence_no).
+    columns:
+      - name: event_id
+        description: Unique booking event primary key.
+        data_tests:
+          - not_null
+          - unique
+      - name: booking_id
+        description: Foreign key to fact_bookings.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('fact_bookings')
+                field: booking_id
+      - name: event_date_utc
+        description: UTC event occurrence date foreign key to dim_date.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_day
+      - name: event_type
+        description: Booking transition type (CREATED, PAID, EXPIRED, CANCELLED).
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["CREATED", "PAID", "EXPIRED", "CANCELLED"]
+      - name: sequence_no
+        description: One-based contiguous per-booking event sequence number.
+        data_tests:
+          - not_null

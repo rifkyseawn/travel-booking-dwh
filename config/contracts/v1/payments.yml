@@ -1,0 +1,43 @@
+schema_version: 1
+feed: payments
+grain: One final payment attempt
+primary_key:
+  - payment_id
+columns:
+  - name: payment_id
+    type: s
+    nullable: false
+    rule: id
+    description: Unique payment attempt identifier
+  - name: booking_id
+    type: s
+    nullable: false
+    rule: id
+    description: Parent booking identifier
+  - name: method
+    type: s
+    nullable: false
+    enum:
+      - CARD
+      - WALLET
+    description: Payment method used for this attempt
+  - name: attempted_at_utc
+    type: t
+    nullable: false
+    whole_seconds_only: true
+    description: UTC timestamp of payment attempt (also capture time proxy on success)
+  - name: status
+    type: s
+    nullable: false
+    enum:
+      - SUCCEEDED
+      - FAILED
+    description: Final payment attempt status
+  - name: requested_cents
+    type: l
+    nullable: false
+    description: Requested payment amount in integer USD cents
+  - name: captured_cents
+    type: l
+    nullable: false
+    description: Captured amount in integer USD cents (zero on FAILED, payable_cents on SUCCEEDED)

@@ -1,0 +1,2032 @@
+<!doctype html>
+<!-- travel-dwh:owned-dashboard v1 -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Travel Booking &amp; Flight Operations DWH — Offline Release Dashboard</title>
+  <style>
+:root {
+  --ink: #0f243d;
+  --ink-muted: #475569;
+  --bg: #f4f7fb;
+  --surface: #ffffff;
+  --surface-alt: #eef3f9;
+  --border: #d5dfeb;
+  --positive: #0d7a6f;
+  --positive-bg: #e6f6f3;
+  --caution: #b45309;
+  --caution-bg: #fef3c7;
+  --danger: #b91c1c;
+  --danger-bg: #fee2e2;
+  --accent: #1d4ed8;
+  --focus: #0284c7;
+  --radius: 10px;
+  --shadow: 0 2px 10px rgba(15, 36, 61, 0.06);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 8px;
+  background: var(--ink);
+  color: #fff;
+  padding: 8px 14px;
+  border-radius: 6px;
+  z-index: 1000;
+  text-decoration: none;
+}
+.skip-link:focus { left: 12px; }
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.app-shell {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 16px 20px 48px;
+}
+
+.topbar {
+  background: var(--ink);
+  color: #f8fafc;
+  border-radius: var(--radius);
+  padding: 16px 20px;
+  box-shadow: var(--shadow);
+  margin-bottom: 14px;
+}
+
+.topbar-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.brand-sub {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: #cbd5e1;
+}
+
+.pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+}
+
+.pill-synth {
+  background: #fde68a;
+  color: #78350f;
+  border-color: #f59e0b;
+}
+
+.meta-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 8px 14px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+  font-size: 12px;
+}
+
+.meta-item dt {
+  color: #94a3b8;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.meta-item dd {
+  margin: 2px 0 0;
+  color: #f1f5f9;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  word-break: break-all;
+}
+
+.snapshot-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn:hover { background: var(--surface-alt); }
+.btn-primary { background: var(--positive); color: #fff; border-color: var(--positive); }
+.btn-primary:hover { background: #0a635a; }
+.btn-toggle { background: rgba(255, 255, 255, 0.12); color: #fff; border-color: rgba(255, 255, 255, 0.35); }
+.btn-toggle[aria-pressed="true"] { background: #0d7a6f; border-color: #2dd4bf; color: #fff; }
+.btn-sm { padding: 4px 9px; font-size: 12px; }
+
+.banner {
+  border-radius: var(--radius);
+  padding: 12px 16px;
+  margin-bottom: 14px;
+  border-left: 5px solid var(--caution);
+  background: var(--caution-bg);
+  color: #78350f;
+}
+
+.banner-danger {
+  border-left-color: var(--danger);
+  background: var(--danger-bg);
+  color: #7f1d1d;
+}
+
+.banner-info {
+  border-left-color: var(--positive);
+  background: var(--positive-bg);
+  color: #064e3b;
+}
+
+.banner strong { font-weight: 700; }
+
+.tablist {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  border-bottom: 2px solid var(--border);
+  margin-bottom: 16px;
+}
+
+.tab-btn {
+  padding: 10px 16px;
+  border: 1px solid transparent;
+  border-bottom: none;
+  border-radius: 8px 8px 0 0;
+  background: transparent;
+  color: var(--ink-muted);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  margin-bottom: -2px;
+}
+
+.tab-btn[aria-selected="true"] {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--border);
+  border-bottom: 2px solid var(--surface);
+}
+
+.tab-panel[hidden] { display: none; }
+
+.lead-question {
+  font-size: 18px;
+  font-weight: 700;
+  margin: 0 0 10px;
+  color: var(--ink);
+}
+
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-end;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  margin-bottom: 14px;
+}
+
+.filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 135px;
+}
+
+.filter-group label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-muted);
+}
+
+.filter-group input,
+.filter-group select {
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 13px;
+  background: #fff;
+  color: var(--ink);
+}
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  box-shadow: var(--shadow);
+}
+
+.kpi-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.kpi-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-muted);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+
+.kpi-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--surface-alt);
+  color: var(--ink);
+}
+
+.kpi-value {
+  font-size: 24px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  color: var(--ink);
+}
+
+.kpi-value.val-pos { color: var(--positive); }
+.kpi-value.val-neg { color: var(--danger); }
+
+.kpi-sub {
+  font-size: 12px;
+  color: var(--ink-muted);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.kpi-meta {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--border);
+  font-size: 11px;
+  color: var(--ink-muted);
+}
+
+.kpi-meta summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.sql-box {
+  margin: 6px 0 0;
+  padding: 8px;
+  background: #0f172a;
+  color: #e2e8f0;
+  border-radius: 6px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+  overflow-x: auto;
+  white-space: pre;
+}
+
+.two-col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+.section-card {
+  margin-bottom: 16px;
+}
+
+.section-card h3 {
+  margin: 0 0 8px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.section-note {
+  margin: 0 0 10px;
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+.chart-wrap {
+  width: 100%;
+  overflow-x: auto;
+  margin-bottom: 10px;
+}
+
+.chart-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-width: 300px;
+}
+
+.table-scroll {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+th, td {
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+
+th {
+  background: var(--surface-alt);
+  font-weight: 700;
+  font-size: 12px;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+}
+
+.badge {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.badge-pass { background: var(--positive-bg); color: var(--positive); }
+.badge-warn { background: var(--caution-bg); color: var(--caution); }
+.badge-fail { background: var(--danger-bg); color: var(--danger); }
+.badge-muted { background: var(--surface-alt); color: var(--ink-muted); }
+
+.empty-state {
+  padding: 20px;
+  text-align: center;
+  background: var(--surface-alt);
+  border-radius: 8px;
+  color: var(--ink-muted);
+}
+
+.fanout-box {
+  border: 2px solid var(--caution);
+  background: #fffbeb;
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  margin-bottom: 16px;
+}
+
+.modal-backdrop[hidden] { display: none; }
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 36, 61, 0.55);
+  display: flex;
+  justify-content: flex-end;
+  z-index: 900;
+}
+
+.drawer {
+  width: min(760px, 100vw);
+  height: 100vh;
+  overflow-y: auto;
+  background: var(--surface);
+  padding: 20px;
+  box-shadow: -4px 0 24px rgba(0, 0, 0, 0.2);
+}
+
+.drawer-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 10px;
+  margin-bottom: 14px;
+}
+
+.drawer-head h2 { margin: 0; font-size: 17px; }
+
+.footer-note {
+  margin-top: 24px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+@media (max-width: 900px) {
+  .two-col { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 520px) {
+  .app-shell { padding: 10px 10px 36px; overflow-x: clip; }
+  .kpi-grid { grid-template-columns: minmax(0, 1fr); }
+  .meta-strip { grid-template-columns: minmax(0, 1fr); }
+  .card { min-width: 0; max-width: 100%; }
+  .chart-svg { min-width: 0; }
+  .topbar { padding: 12px; }
+  .tab-btn { padding: 8px 10px; font-size: 13px; }
+  .filter-group { min-width: 0; width: 100%; }
+  .banner, .section-card, .topbar { overflow-wrap: anywhere; }
+}
+
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <div class="app-shell">
+    <header class="topbar" role="banner">
+      <div class="topbar-row">
+        <div>
+          <h1 class="brand-title">Travel Booking &amp; Flight Operations DWH</h1>
+          <p class="brand-sub">Independent portfolio simulation — exact integer-cent ledger &amp; audited release snapshot</p>
+        </div>
+        <div class="pill-row">
+          <span class="pill pill-synth" id="badge-synthetic">Synthetic transactions</span>
+          <span class="pill" id="badge-mode">mode: —</span>
+          <span class="pill" id="badge-flight-source">flights: —</span>
+          <div class="snapshot-controls" id="snapshot-toggle-wrap" hidden>
+            <span class="pill" style="border:none;background:transparent;padding-left:0;">Snapshot:</span>
+            <button type="button" class="btn btn-toggle btn-sm" id="btn-snap-A" aria-pressed="false">Batch A</button>
+            <button type="button" class="btn btn-toggle btn-sm" id="btn-snap-B" aria-pressed="false">Batch B</button>
+          </div>
+        </div>
+      </div>
+      <dl class="meta-strip" id="meta-strip">
+        <div class="meta-item"><dt>Dataset</dt><dd id="meta-dataset">—</dd></div>
+        <div class="meta-item"><dt>UTC Cutoff</dt><dd id="meta-cutoff">—</dd></div>
+        <div class="meta-item"><dt>Viewed Release</dt><dd id="meta-viewed">—</dd></div>
+        <div class="meta-item"><dt>Active Release</dt><dd id="meta-active">—</dd></div>
+        <div class="meta-item"><dt>Exported (UTC)</dt><dd id="meta-exported">—</dd></div>
+        <div class="meta-item"><dt>Business Digest</dt><dd id="meta-digest">—</dd></div>
+      </dl>
+    </header>
+
+    <div id="unavailable-banner" class="banner banner-danger" role="alert" hidden></div>
+    <div id="incident-banner" class="banner banner-danger" role="status" hidden></div>
+    <div id="sample-banner" class="banner banner-info" role="status" hidden></div>
+    <div id="overlap-banner" class="banner" role="status" hidden></div>
+
+    <nav class="tablist" role="tablist" aria-label="Dashboard sections" id="main-tablist">
+      <button type="button" class="tab-btn" role="tab" id="tab-overview" aria-selected="true" aria-controls="panel-overview" data-tab="overview">Overview</button>
+      <button type="button" class="tab-btn" role="tab" id="tab-payments" aria-selected="false" aria-controls="panel-payments" data-tab="payments" tabindex="-1">Payments &amp; Refunds</button>
+      <button type="button" class="tab-btn" role="tab" id="tab-operations" aria-selected="false" aria-controls="panel-operations" data-tab="operations" tabindex="-1">Flight Operations</button>
+      <button type="button" class="tab-btn" role="tab" id="tab-health" aria-selected="false" aria-controls="panel-health" data-tab="health" tabindex="-1">Pipeline Health</button>
+    </nav>
+
+    <main id="main-content" tabindex="-1">
+      <section id="panel-overview" class="tab-panel" role="tabpanel" aria-labelledby="tab-overview"></section>
+      <section id="panel-payments" class="tab-panel" role="tabpanel" aria-labelledby="tab-payments" hidden></section>
+      <section id="panel-operations" class="tab-panel" role="tabpanel" aria-labelledby="tab-operations" hidden></section>
+      <section id="panel-health" class="tab-panel" role="tabpanel" aria-labelledby="tab-health" hidden></section>
+    </main>
+
+    <footer class="footer-note">
+      Offline portable snapshot generated by <code>travel-dwh</code>. All commercial bookings, payments, refunds, and customer accounts are fictional synthetic transactions; no real customer PII or company financials are represented.
+    </footer>
+  </div>
+
+  <div class="modal-backdrop" id="drill-backdrop" hidden>
+    <div class="drawer" role="dialog" aria-modal="true" aria-labelledby="drill-title" id="drill-drawer">
+      <div class="drawer-head">
+        <h2 id="drill-title">Detail Drill</h2>
+        <button type="button" class="btn btn-sm" id="drill-close-btn" aria-label="Close drill panel">Close (Esc)</button>
+      </div>
+      <div id="drill-body"></div>
+    </div>
+  </div>
+
+  <script id="travel-dwh-payload" type="application/json">{"ab_comparison":{"a_net_cents":33000,"b_net_cents":32000,"booking_deltas":[{"a_net_cents":8000,"b_net_cents":7000,"booking_date_utc":"2025-01-01","booking_id":"B1","customer_id":"C1","delta_cents":-1000,"tier_at_booking":"BASIC"},{"a_net_cents":20000,"b_net_cents":20000,"booking_date_utc":"2025-01-01","booking_id":"B2","customer_id":"C2","delta_cents":0,"tier_at_booking":"BASIC"},{"a_net_cents":0,"b_net_cents":0,"booking_date_utc":"2025-01-02","booking_id":"B3","customer_id":"C3","delta_cents":0,"tier_at_booking":"BASIC"},{"a_net_cents":0,"b_net_cents":0,"booking_date_utc":"2025-01-02","booking_id":"B4","customer_id":"C4","delta_cents":0,"tier_at_booking":"BASIC"},{"a_net_cents":5000,"b_net_cents":5000,"booking_date_utc":"2025-01-03","booking_id":"B5","customer_id":"C1","delta_cents":0,"tier_at_booking":"GOLD"}],"net_delta_cents":-1000},"active_generation":2,"active_release_id":"rel_golden_B_20261231T144310Z_4e0fb7eb","dataset_id":"golden","default_snapshot":"B","exported_at_utc":"2026-12-31T14:44:58.778962Z","flight_source":"GOLDEN","health":{"active_generation":2,"active_release_id":"rel_golden_B_20261231T144310Z_4e0fb7eb","dataset_id":"golden","delivery_warnings_total":0,"failed_checks_total":1,"incidents":[{"accounting":{"A/booking_events":{"accepted_unique":11,"physical_rows":11,"quarantined_rows":0,"replay_rows":0},"A/bookings":{"accepted_unique":5,"physical_rows":5,"quarantined_rows":0,"replay_rows":0},"A/customer_versions":{"accepted_unique":5,"physical_rows":5,"quarantined_rows":0,"replay_rows":0},"A/flights":{"accepted_unique":3,"physical_rows":3,"quarantined_rows":0,"replay_rows":0},"A/payments":{"accepted_unique":6,"physical_rows":6,"quarantined_rows":0,"replay_rows":0},"A/promotions":{"accepted_unique":1,"physical_rows":1,"quarantined_rows":0,"replay_rows":0},"A/refunds":{"accepted_unique":3,"physical_rows":3,"quarantined_rows":0,"replay_rows":0},"B/booking_events":{"accepted_unique":0,"physical_rows":0,"quarantined_rows":0,"replay_rows":0},"B/bookings":{"accepted_unique":0,"physical_rows":0,"quarantined_rows":0,"replay_rows":0},"B/customer_versions":{"accepted_unique":0,"physical_rows":0,"quarantined_rows":0,"replay_rows":0},"B/flights":{"accepted_unique":0,"physical_rows":0,"quarantined_rows":0,"replay_rows":0},"B/payments":{"accepted_unique":0,"physical_rows":1,"quarantined_rows":0,"replay_rows":1},"B/promotions":{"accepted_unique":0,"physical_rows":0,"quarantined_rows":0,"replay_rows":0},"B/refunds":{"accepted_unique":1,"physical_rows":1,"quarantined_rows":0,"replay_rows":0},"C/booking_events":{"accepted_unique":0,"physical_rows":0,"quarantined_rows":0,"replay_rows":0},"C/bookings":{"accepted_unique":0,"physical_rows":0,"quarantined_rows":0,"replay_rows":0},"C/customer_versions":{"accepted_unique":0,"physical_rows":0,"quarantined_rows":0,"replay_rows":0},"C/flights":{"accepted_unique":0,"physical_rows":0,"quarantined_rows":0,"replay_rows":0},"C/payments":{"accepted_unique":0,"physical_rows":0,"quarantined_rows":0,"replay_rows":0},"C/promotions":{"accepted_unique":0,"physical_rows":0,"quarantined_rows":0,"replay_rows":0},"C/refunds":{"accepted_unique":0,"physical_rows":1,"quarantined_rows":1,"replay_rows":0}},"evidence_path":"quarantine/run_demo_20261231T144310Z_2594db3e/quarantine.json","record_count":1,"records":[{"batch_id":"C","business_key":"[\"R4\"]","evidence_path":"quarantine/run_demo_20261231T144310Z_2594db3e/quarantine.json","expected":{"check_id":"T10","value":"\u003c= captured_cap_cents=10000 ($100.00)"},"feed":"refunds","observed":{"message":"Cumulative successful refunds on payment P2 (11000 cents / $110.00) exceed captured cap (10000 cents / $100.00).","value":"payment_id=P2 cumulative_refund_cents=11000 ($110.00)"},"reason_code":"OVER_REFUND","run_id":"run_demo_20261231T144310Z_2594db3e","schema_version":1,"source_file":"refunds.csv","source_row_number":1}],"run_id":"run_demo_20261231T144310Z_2594db3e"}],"late_business_events_total":1,"latest_attempt":{"batch_id":"C","changed_keys":8,"counts_by_feed":{"booking_events":{"accepted":0,"physical":0,"quarantined":0,"replay":0},"bookings":{"accepted":0,"physical":0,"quarantined":0,"replay":0},"customer_versions":{"accepted":0,"physical":0,"quarantined":0,"replay":0},"flights":{"accepted":0,"physical":0,"quarantined":0,"replay":0},"payments":{"accepted":0,"physical":0,"quarantined":0,"replay":0},"promotions":{"accepted":0,"physical":0,"quarantined":0,"replay":0},"refunds":{"accepted":1,"physical":1,"quarantined":0,"replay":0}},"data_cutoff_utc":"2025-01-15T00:00:00.000000Z","dataset_id":"golden","duplicates":0,"error_summary":"Batch 'C' rejected at gate T10 (OVER_REFUND); active release remains 'rel_golden_B_20261231T144310Z_4e0fb7eb'.","evidence":{"checks_path":"runs/run_demo_20261231T144310Z_2594db3e/evidence/checks.json","primary_check_id":"T10","primary_reason_code":"OVER_REFUND","quarantine_path":"quarantine/run_demo_20261231T144310Z_2594db3e/quarantine.json"},"finished_at_utc":"2026-12-31T14:43:26.905294Z","git_revision":"2c1eca7eb929","input_rows":1,"operation":"demo","output_rows":null,"parameters":{"attempt_number":1,"batch_id":"C","mart_strategy":"p0_full","settings":{"chunk_size":10000,"data_root":"var","dbt_send_anonymous_usage_stats":false,"dbt_threads":1,"dbt_version_check":false,"disk_floor_gib":0.0,"disk_reserve_gib":1.0,"duckdb_threads":2,"low_memory_warn_mib":1024,"memory_limit":"2GB","schema_version":1,"spill_dir":null}},"parent_release":"rel_golden_B_20261231T144310Z_4e0fb7eb","quarantined_rows":1,"reason_code":"OVER_REFUND","release_id":null,"run_id":"run_demo_20261231T144310Z_2594db3e","schema_version":1,"stage":"gate","started_at_utc":"2026-12-31T14:43:10.535810Z","status":"FAILED","step_no":3},"latest_c_incident":{"active_release_preserved":"rel_golden_B_20261231T144310Z_4e0fb7eb","batch_id":"C","check_id":"T10","checks_path":"runs/run_demo_20261231T144310Z_2594db3e/evidence/checks.json","error_summary":"Batch 'C' rejected at gate T10 (OVER_REFUND); active release remains 'rel_golden_B_20261231T144310Z_4e0fb7eb'.","evidence_path":"quarantine/run_demo_20261231T144310Z_2594db3e/quarantine.json","finished_at_utc":"2026-12-31T14:43:26.905294Z","quarantine_records":[{"batch_id":"C","business_key":"[\"R4\"]","evidence_path":"quarantine/run_demo_20261231T144310Z_2594db3e/quarantine.json","expected":{"check_id":"T10","value":"\u003c= captured_cap_cents=10000 ($100.00)"},"feed":"refunds","observed":{"message":"Cumulative successful refunds on payment P2 (11000 cents / $110.00) exceed captured cap (10000 cents / $100.00).","value":"payment_id=P2 cumulative_refund_cents=11000 ($110.00)"},"reason_code":"OVER_REFUND","run_id":"run_demo_20261231T144310Z_2594db3e","schema_version":1,"source_file":"refunds.csv","source_row_number":1}],"quarantined_rows":1,"reason_code":"OVER_REFUND","run_id":"run_demo_20261231T144310Z_2594db3e","stage":"gate","started_at_utc":"2026-12-31T14:43:10.535810Z"},"mart_run_health":[{"batch_id":"C","check_id":"T01.admission_schema","checked_at_utc":"2026-12-31T14:43:26.857578Z","dataset_id":"golden","evidence_path":"runs/run_demo_20261231T144310Z_2594db3e/evidence/checks.json","expected":{"schema_errors":0},"failures":0,"observed":{"schema_errors":0},"population":37,"reason_code":null,"release_id":null,"run_id":"run_demo_20261231T144310Z_2594db3e","severity":"ERROR","status":"PASS","threshold":0},{"batch_id":"C","check_id":"T04.admission_conflicts","checked_at_utc":"2026-12-31T14:43:26.857578Z","dataset_id":"golden","evidence_path":"runs/run_demo_20261231T144310Z_2594db3e/evidence/checks.json","expected":{"conflicts":0},"failures":0,"observed":{"conflicts":0},"population":37,"reason_code":null,"release_id":null,"run_id":"run_demo_20261231T144310Z_2594db3e","severity":"ERROR","status":"PASS","threshold":0},{"batch_id":"C","check_id":"T11.timing_and_receipts","checked_at_utc":"2026-12-31T14:43:26.857578Z","dataset_id":"golden","evidence_path":"runs/run_demo_20261231T144310Z_2594db3e/evidence/checks.json","expected":{"row_timing_errors":0},"failures":0,"observed":{"late_events":0,"row_timing_errors":0},"population":37,"reason_code":null,"release_id":null,"run_id":"run_demo_20261231T144310Z_2594db3e","severity":"ERROR","status":"PASS","threshold":0},{"batch_id":"C","check_id":"T16.raw_reconciliation","checked_at_utc":"2026-12-31T14:43:26.857578Z","dataset_id":"golden","evidence_path":"runs/run_demo_20261231T144310Z_2594db3e/evidence/checks.json","expected":{"ok":true},"failures":null,"observed":{"ran":false},"population":null,"reason_code":"GATE_MISSING","release_id":null,"run_id":"run_demo_20261231T144310Z_2594db3e","severity":"ERROR","status":"NOT_RUN","threshold":0},{"batch_id":"C","check_id":"T17.row_accounting","checked_at_utc":"2026-12-31T14:43:26.857578Z","dataset_id":"golden","evidence_path":"runs/run_demo_20261231T144310Z_2594db3e/evidence/checks.json","expected":{"unbalanced_feeds":[]},"failures":0,"observed":{"unbalanced_feeds":[]},"population":21,"reason_code":null,"release_id":null,"run_id":"run_demo_20261231T144310Z_2594db3e","severity":"ERROR","status":"PASS","threshold":0},{"batch_id":"C","check_id":"T25.freshness_inventory","checked_at_utc":"2026-12-31T14:43:26.857578Z","dataset_id":"golden","evidence_path":"runs/run_demo_20261231T144310Z_2594db3e/evidence/checks.json","expected":{"failures":0},"failures":0,"observed":{"failures":0,"late_warnings":0},"population":10,"reason_code":null,"release_id":null,"run_id":"run_demo_20261231T144310Z_2594db3e","severity":"ERROR","status":"PASS","threshold":0},{"batch_id":"C","check_id":"T27.dashboard_payload","checked_at_utc":"2026-12-31T14:43:26.857578Z","dataset_id":"golden","evidence_path":"runs/run_demo_20261231T144310Z_2594db3e/evidence/checks.json","expected":{"t27_passed":true},"failures":null,"observed":{"skipped_due_to":"OVER_REFUND"},"population":null,"reason_code":"OVER_REFUND","release_id":null,"run_id":"run_demo_20261231T144310Z_2594db3e","severity":"ERROR","status":"SKIPPED","threshold":0},{"batch_id":"C","check_id":"T28.artifact_hygiene","checked_at_utc":"2026-12-31T14:43:26.857578Z","dataset_id":"golden","evidence_path":"runs/run_demo_20261231T144310Z_2594db3e/evidence/checks.json","expected":{"t28_passed":true},"failures":null,"observed":{"skipped_due_to":"OVER_REFUND"},"population":null,"reason_code":"OVER_REFUND","release_id":null,"run_id":"run_demo_20261231T144310Z_2594db3e","severity":"ERROR","status":"SKIPPED","threshold":0},{"batch_id":"C","check_id":"dbt.build","checked_at_utc":"2026-12-31T14:43:26.857578Z","dataset_id":"golden","evidence_path":"runs/run_demo_20261231T144310Z_2594db3e/evidence/dbt/02_build/run_results.json","expected":{"failed_nodes":[],"returncode":0,"skipped_nodes":[]},"failures":66,"observed":{"failed_nodes":["test.travel_dwh.test_t10_over_refund_cap"],"inferred_check":"T10","returncode":1,"skipped_nodes":["exposure.travel_dwh.dashboard_flight_operations_tab","exposure.travel_dwh.dashboard_overview_tab","exposure.travel_dwh.dashboard_payments_refunds_tab","model.travel_dwh.int_booking_economics","model.travel_dwh.int_refund_by_booking","model.travel_dwh.mart_booking_cohort_daily","model.travel_dwh.mart_cashflow_daily","model.travel_dwh.mart_refund_impact","test.travel_dwh.accepted_values_int_booking_economics_last_event_type__CREATED__PAID__EXPIRED__CANCELLED.bd63054794","test.travel_dwh.accepted_values_mart_refund_impact_outcome__CANCELLED__DIVERTED__UNKNOWN__DELAYED__ON_TIME.80af5fec32","test.travel_dwh.not_null_int_booking_economics_booking_id.fae0ceaa11","test.travel_dwh.not_null_int_booking_economics_has_refund.2a10f09091","test.travel_dwh.not_null_int_booking_economics_last_event_type.b43b332dc8","test.travel_dwh.not_null_int_booking_economics_net_cents.398e0bb6b5","test.travel_dwh.not_null_int_booking_economics_paid_cents.3c02d28b67","test.travel_dwh.not_null_int_booking_economics_paid_flag.b1eb1f87cd","test.travel_dwh.not_null_int_booking_economics_refund_cents.56dc02819b","test.travel_dwh.not_null_int_refund_by_booking_booking_id.a28d8e6e10","test.travel_dwh.not_null_int_refund_by_booking_refund_cents.490485f701","test.travel_dwh.not_null_int_refund_by_booking_refund_count.ec0a20cbdf","test.travel_dwh.not_null_int_refund_by_booking_resolution_seconds.71dc61e2a0","test.travel_dwh.not_null_mart_booking_cohort_daily_airline_code.e8a42a3c55","test.travel_dwh.not_null_mart_booking_cohort_daily_booking_count.6519a6bb56","test.travel_dwh.not_null_mart_booking_cohort_daily_booking_date_utc.41175078e7","test.travel_dwh.not_null_mart_booking_cohort_daily_destination.36e6f686f0","test.travel_dwh.not_null_mart_booking_cohort_daily_net_cents.2622d8dcba","test.travel_dwh.not_null_mart_booking_cohort_daily_origin.44170e0c5b","test.travel_dwh.not_null_mart_booking_cohort_daily_paid_cents.6e22fb40e0","test.travel_dwh.not_null_mart_booking_cohort_daily_paid_count.410eef8869","test.travel_dwh.not_null_mart_booking_cohort_daily_refund_cents.6e34d6ee9c","test.travel_dwh.not_null_mart_booking_cohort_daily_refunded_paid_count.234aa4f728","test.travel_dwh.not_null_mart_cashflow_daily_capture_cents.6e19d15b1b","test.travel_dwh.not_null_mart_cashflow_daily_method.c9ab31281f","test.travel_dwh.not_null_mart_cashflow_daily_net_flow_cents.f6eced9605","test.travel_dwh.not_null_mart_cashflow_daily_refund_cents.4000b8eaeb","test.travel_dwh.not_null_mart_cashflow_daily_resolution_seconds.742e2990b6","test.travel_dwh.not_null_mart_cashflow_daily_successful_refund_count.59e21293e0","test.travel_dwh.not_null_mart_cashflow_daily_transaction_date_utc.852b406a5e","test.travel_dwh.not_null_mart_refund_impact_booking_date_utc.aeaf023e15","test.travel_dwh.not_null_mart_refund_impact_booking_id.7da664d5ba","test.travel_dwh.not_null_mart_refund_impact_customer_id.1cce0cb2fe","test.travel_dwh.not_null_mart_refund_impact_flight_date_local.c25632674a","test.travel_dwh.not_null_mart_refund_impact_flight_id.3ede584850","test.travel_dwh.not_null_mart_refund_impact_has_refund.eb76d06719","test.travel_dwh.not_null_mart_refund_impact_outcome.6e1b19c9b0","test.travel_dwh.not_null_mart_refund_impact_paid_cents.da3f7748c8","test.travel_dwh.not_null_mart_refund_impact_refund_cents.d1b6114329","test.travel_dwh.relationships_int_booking_economics_booking_id__booking_id__ref_fact_bookings_.60db54dfd3","test.travel_dwh.relationships_int_refund_by_booking_booking_id__booking_id__ref_fact_bookings_.a916c19832","test.travel_dwh.relationships_mart_booking_cohort_daily_airline_code__airline_code__ref_dim_airline_.8f5c20aa5f","test.travel_dwh.relationships_mart_booking_cohort_daily_booking_date_utc__date_day__ref_dim_date_.aad4e6d26a","test.travel_dwh.relationships_mart_booking_cohort_daily_destination__airport_code__ref_dim_airport_.05285b2de1","test.travel_dwh.relationships_mart_booking_cohort_daily_origin__airport_code__ref_dim_airport_.6c208b9dd6","test.travel_dwh.relationships_mart_cashflow_daily_method__method__ref_dim_payment_method_.50245ba877","test.travel_dwh.relationships_mart_cashflow_daily_transaction_date_utc__date_day__ref_dim_date_.6d219156f8","test.travel_dwh.relationships_mart_refund_impact_booking_date_utc__date_day__ref_dim_date_.d7fb63cb3d","test.travel_dwh.relationships_mart_refund_impact_booking_id__booking_id__ref_fact_bookings_.a192567f1d","test.travel_dwh.relationships_mart_refund_impact_flight_date_local__date_day__ref_dim_date_.d1e7176327","test.travel_dwh.relationships_mart_refund_impact_flight_id__flight_id__ref_fact_flight_operations_.0dd6ffbd22","test.travel_dwh.test_t02_mart_composite_keys_unique","test.travel_dwh.test_t16_booking_economics_balance","test.travel_dwh.test_t16_marts_financial_reconciliation","test.travel_dwh.unique_int_booking_economics_booking_id.4a9b94afc7","test.travel_dwh.unique_int_refund_by_booking_booking_id.2fdd530749","test.travel_dwh.unique_mart_refund_impact_booking_id.e8c3163ff0"]},"population":266,"reason_code":"OVER_REFUND","release_id":null,"run_id":"run_demo_20261231T144310Z_2594db3e","severity":"ERROR","status":"FAIL","threshold":0},{"batch_id":"C","check_id":"dbt.parse","checked_at_utc":"2026-12-31T14:43:26.857578Z","dataset_id":"golden","evidence_path":"runs/run_demo_20261231T144310Z_2594db3e/evidence/dbt/01_parse/manifest.json","expected":{"returncode":0},"failures":0,"observed":{"returncode":0},"population":1,"reason_code":null,"release_id":null,"run_id":"run_demo_20261231T144310Z_2594db3e","severity":"ERROR","status":"PASS","threshold":0},{"batch_id":"B","check_id":"T27.dashboard_payload","checked_at_utc":"2026-12-31T14:43:09.996791Z","dataset_id":"golden","evidence_path":"runs/run_demo_20261231T144238Z_685afee8/evidence/checks.json","expected":{"t27_passed":true},"failures":0,"observed":{"detail":"T27 verified all 4 daily marts + K11 exact parity (129558 bytes \u003c= 5 MiB).","payload_digest":"c0bb5e3db6c46853677198be751fe637966ab0afc85ca0a65b54bb5ed242da18"},"population":1,"reason_code":null,"release_id":"rel_golden_B_20261231T144310Z_4e0fb7eb","run_id":"run_demo_20261231T144238Z_685afee8","severity":"ERROR","status":"PASS","threshold":0},{"batch_id":"B","check_id":"T28.artifact_hygiene","checked_at_utc":"2026-12-31T14:43:09.996791Z","dataset_id":"golden","evidence_path":"runs/run_demo_20261231T144238Z_685afee8/evidence/checks.json","expected":{"t28_passed":true},"failures":0,"observed":{"detail":"T28 passed: zero external fetches, secrets, host paths, or unsafe script terminators."},"population":1,"reason_code":null,"release_id":"rel_golden_B_20261231T144310Z_4e0fb7eb","run_id":"run_demo_20261231T144238Z_685afee8","severity":"ERROR","status":"PASS","threshold":0},{"batch_id":"B","check_id":"T16.raw_reconciliation","checked_at_utc":"2026-12-31T14:43:09.582158Z","dataset_id":"golden","evidence_path":"runs/run_demo_20261231T144238Z_685afee8/evidence/reconciliation.json","expected":{"discrepancies":0,"oracle_findings":[]},"failures":0,"observed":{"discrepancies":0,"oracle_findings":[],"totals":{"bookings_created":5,"bookings_paid":4,"cashflow_net_cents":32000,"cohort_net_cents":32000,"fact_paid_cents":50000,"fact_refund_cents":18000,"flights_total":3,"oracle_net_cents":32000,"oracle_paid_cents":50000,"oracle_refund_cents":18000}},"population":19,"reason_code":null,"release_id":"rel_golden_B_20261231T144310Z_4e0fb7eb","run_id":"run_demo_20261231T144238Z_685afee8","severity":"ERROR","status":"PASS","threshold":0},{"batch_id":"B","check_id":"dbt.build","checked_at_utc":"2026-12-31T14:43:09.582158Z","dataset_id":"golden","evidence_path":"runs/run_demo_20261231T144238Z_685afee8/evidence/dbt/02_build/run_results.json","expected":{"failed_nodes":[],"returncode":0,"skipped_nodes":[]},"failures":0,"observed":{"failed_nodes":[],"inferred_check":null,"returncode":0,"skipped_nodes":[]},"population":266,"reason_code":null,"release_id":"rel_golden_B_20261231T144310Z_4e0fb7eb","run_id":"run_demo_20261231T144238Z_685afee8","severity":"ERROR","status":"PASS","threshold":0},{"batch_id":"B","check_id":"T11.timing_and_receipts","checked_at_utc":"2026-12-31T14:43:09.580154Z","dataset_id":"golden","evidence_path":"runs/run_demo_20261231T144238Z_685afee8/evidence/checks.json","expected":{"row_timing_errors":0},"failures":0,"observed":{"late_events":1,"row_timing_errors":0},"population":36,"reason_code":null,"release_id":"rel_golden_B_20261231T144310Z_4e0fb7eb","run_id":"run_demo_20261231T144238Z_685afee8","severity":"ERROR","status":"PASS","threshold":0},{"batch_id":"B","check_id":"T25.freshness_inventory","checked_at_utc":"2026-12-31T14:43:09.580154Z","dataset_id":"golden","evidence_path":"runs/run_demo_20261231T144238Z_685afee8/evidence/checks.json","expected":{"failures":0},"failures":0,"observed":{"failures":0,"late_warnings":0},"population":10,"reason_code":null,"release_id":"rel_golden_B_20261231T144310Z_4e0fb7eb","run_id":"run_demo_20261231T144238Z_685afee8","severity":"ERROR","status":"PASS","threshold":0},{"batch_id":"B","check_id":"dbt.parse","checked_at_utc":"2026-12-31T14:43:09.580154Z","dataset_id":"golden","evidence_path":"runs/run_demo_20261231T144238Z_685afee8/evidence/dbt/01_parse/manifest.json","expected":{"returncode":0},"failures":0,"observed":{"returncode":0},"population":1,"reason_code":null,"release_id":"rel_golden_B_20261231T144310Z_4e0fb7eb","run_id":"run_demo_20261231T144238Z_685afee8","severity":"ERROR","status":"PASS","threshold":0},{"batch_id":"B","check_id":"T01.admission_schema","checked_at_utc":"2026-12-31T14:43:09.567307Z","dataset_id":"golden","evidence_path":"runs/run_demo_20261231T144238Z_685afee8/evidence/checks.json","expected":{"schema_errors":0},"failures":0,"observed":{"schema_errors":0},"population":36,"reason_code":null,"release_id":"rel_golden_B_20261231T144310Z_4e0fb7eb","run_id":"run_demo_20261231T144238Z_685afee8","severity":"ERROR","status":"PASS","threshold":0},{"batch_id":"B","check_id":"T04.admission_conflicts","checked_at_utc":"2026-12-31T14:43:09.567307Z","dataset_id":"golden","evidence_path":"runs/run_demo_20261231T144238Z_685afee8/evidence/checks.json","expected":{"conflicts":0},"failures":0,"observed":{"conflicts":0},"population":36,"reason_code":null,"release_id":"rel_golden_B_20261231T144310Z_4e0fb7eb","run_id":"run_demo_20261231T144238Z_685afee8","severity":"ERROR","status":"PASS","threshold":0},{"batch_id":"B","check_id":"T17.row_accounting","checked_at_utc":"2026-12-31T14:43:09.567307Z","dataset_id":"golden","evidence_path":"runs/run_demo_20261231T144238Z_685afee8/evidence/checks.json","expected":{"unbalanced_feeds":[]},"failures":0,"observed":{"unbalanced_feeds":[]},"population":14,"reason_code":null,"release_id":"rel_golden_B_20261231T144310Z_4e0fb7eb","run_id":"run_demo_20261231T144238Z_685afee8","severity":"ERROR","status":"PASS","threshold":0},{"batch_id":"A","check_id":"T27.dashboard_payload","checked_at_utc":"2026-12-31T14:42:38.430514Z","dataset_id":"golden","evidence_path":"runs/run_demo_20261231T144210Z_324d3f33/evidence/checks.json","expected":{"t27_passed":true},"failures":0,"observed":{"detail":"T27 verified all 4 daily marts + K11 exact parity (109369 bytes \u003c= 5 MiB).","payload_digest":"da8561b55493ab115fee5334626a9e9702c9673d5fb6d0464fc5fe6057c596a7"},"population":1,"reason_code":null,"release_id":"rel_golden_A_20261231T144238Z_dc411cff","run_id":"run_demo_20261231T144210Z_324d3f33","severity":"ERROR","status":"PASS","threshold":0},{"batch_id":"A","check_id":"T28.artifact_hygiene","checked_at_utc":"2026-12-31T14:42:38.430514Z","dataset_id":"golden","evidence_path":"runs/run_demo_20261231T144210Z_324d3f33/evidence/checks.json","expected":{"t28_passed":true},"failures":0,"observed":{"detail":"T28 passed: zero external fetches, secrets, host paths, or unsafe script terminators."},"population":1,"reason_code":null,"release_id":"rel_golden_A_20261231T144238Z_dc411cff","run_id":"run_demo_20261231T144210Z_324d3f33","severity":"ERROR","status":"PASS","threshold":0},{"batch_id":"A","check_id":"T16.raw_reconciliation","checked_at_utc":"2026-12-31T14:42:37.962925Z","dataset_id":"golden","evidence_path":"runs/run_demo_20261231T144210Z_324d3f33/evidence/reconciliation.json","expected":{"discrepancies":0,"oracle_findings":[]},"failures":0,"observed":{"discrepancies":0,"oracle_findings":[],"totals":{"bookings_created":5,"bookings_paid":4,"cashflow_net_cents":33000,"cohort_net_cents":33000,"fact_paid_cents":50000,"fact_refund_cents":17000,"flights_total":3,"oracle_net_cents":33000,"oracle_paid_cents":50000,"oracle_refund_cents":17000}},"population":19,"reason_code":null,"release_id":"rel_golden_A_20261231T144238Z_dc411cff","run_id":"run_demo_20261231T144210Z_324d3f33","severity":"ERROR","status":"PASS","threshold":0},{"batch_id":"A","check_id":"dbt.build","checked_at_utc":"2026-12-31T14:42:37.961924Z","dataset_id":"golden","evidence_path":"runs/run_demo_20261231T144210Z_324d3f33/evidence/dbt/02_build/run_results.json","expected":{"failed_nodes":[],"returncode":0,"skipped_nodes":[]},"failures":0,"observed":{"failed_nodes":[],"inferred_check":null,"returncode":0,"skipped_nodes":[]},"population":266,"reason_code":null,"release_id":"rel_golden_A_20261231T144238Z_dc411cff","run_id":"run_demo_20261231T144210Z_324d3f33","severity":"ERROR","status":"PASS","threshold":0},{"batch_id":"A","check_id":"dbt.parse","checked_at_utc":"2026-12-31T14:42:37.959858Z","dataset_id":"golden","evidence_path":"runs/run_demo_20261231T144210Z_324d3f33/evidence/dbt/01_parse/manifest.json","expected":{"returncode":0},"failures":0,"observed":{"returncode":0},"population":1,"reason_code":null,"release_id":"rel_golden_A_20261231T144238Z_dc411cff","run_id":"run_demo_20261231T144210Z_324d3f33","severity":"ERROR","status":"PASS","threshold":0},{"batch_id":"A","check_id":"T11.timing_and_receipts","checked_at_utc":"2026-12-31T14:42:37.957850Z","dataset_id":"golden","evidence_path":"runs/run_demo_20261231T144210Z_324d3f33/evidence/checks.json","expected":{"row_timing_errors":0},"failures":0,"observed":{"late_events":0,"row_timing_errors":0},"population":34,"reason_code":null,"release_id":"rel_golden_A_20261231T144238Z_dc411cff","run_id":"run_demo_20261231T144210Z_324d3f33","severity":"ERROR","status":"PASS","threshold":0},{"batch_id":"A","check_id":"T25.freshness_inventory","checked_at_utc":"2026-12-31T14:42:37.957850Z","dataset_id":"golden","evidence_path":"runs/run_demo_20261231T144210Z_324d3f33/evidence/checks.json","expected":{"failures":0},"failures":0,"observed":{"failures":0,"late_warnings":0},"population":10,"reason_code":null,"release_id":"rel_golden_A_20261231T144238Z_dc411cff","run_id":"run_demo_20261231T144210Z_324d3f33","severity":"ERROR","status":"PASS","threshold":0},{"batch_id":"A","check_id":"T17.row_accounting","checked_at_utc":"2026-12-31T14:42:37.955842Z","dataset_id":"golden","evidence_path":"runs/run_demo_20261231T144210Z_324d3f33/evidence/checks.json","expected":{"unbalanced_feeds":[]},"failures":0,"observed":{"unbalanced_feeds":[]},"population":7,"reason_code":null,"release_id":"rel_golden_A_20261231T144238Z_dc411cff","run_id":"run_demo_20261231T144210Z_324d3f33","severity":"ERROR","status":"PASS","threshold":0},{"batch_id":"A","check_id":"T04.admission_conflicts","checked_at_utc":"2026-12-31T14:42:37.953851Z","dataset_id":"golden","evidence_path":"runs/run_demo_20261231T144210Z_324d3f33/evidence/checks.json","expected":{"conflicts":0},"failures":0,"observed":{"conflicts":0},"population":34,"reason_code":null,"release_id":"rel_golden_A_20261231T144238Z_dc411cff","run_id":"run_demo_20261231T144210Z_324d3f33","severity":"ERROR","status":"PASS","threshold":0},{"batch_id":"A","check_id":"T01.admission_schema","checked_at_utc":"2026-12-31T14:42:37.949018Z","dataset_id":"golden","evidence_path":"runs/run_demo_20261231T144210Z_324d3f33/evidence/checks.json","expected":{"schema_errors":0},"failures":0,"observed":{"schema_errors":0},"population":34,"reason_code":null,"release_id":"rel_golden_A_20261231T144238Z_dc411cff","run_id":"run_demo_20261231T144210Z_324d3f33","severity":"ERROR","status":"PASS","threshold":0}],"replay_summary":{"total_audited_replays":1},"runs":[{"batch_id":"C","changed_keys":8,"counts_by_feed":{"booking_events":{"accepted":0,"physical":0,"quarantined":0,"replay":0},"bookings":{"accepted":0,"physical":0,"quarantined":0,"replay":0},"customer_versions":{"accepted":0,"physical":0,"quarantined":0,"replay":0},"flights":{"accepted":0,"physical":0,"quarantined":0,"replay":0},"payments":{"accepted":0,"physical":0,"quarantined":0,"replay":0},"promotions":{"accepted":0,"physical":0,"quarantined":0,"replay":0},"refunds":{"accepted":1,"physical":1,"quarantined":0,"replay":0}},"data_cutoff_utc":"2025-01-15T00:00:00.000000Z","dataset_id":"golden","duplicates":0,"error_summary":"Batch 'C' rejected at gate T10 (OVER_REFUND); active release remains 'rel_golden_B_20261231T144310Z_4e0fb7eb'.","evidence":{"checks_path":"runs/run_demo_20261231T144310Z_2594db3e/evidence/checks.json","primary_check_id":"T10","primary_reason_code":"OVER_REFUND","quarantine_path":"quarantine/run_demo_20261231T144310Z_2594db3e/quarantine.json"},"finished_at_utc":"2026-12-31T14:43:26.905294Z","git_revision":"2c1eca7eb929","input_rows":1,"operation":"demo","output_rows":null,"parameters":{"attempt_number":1,"batch_id":"C","mart_strategy":"p0_full","settings":{"chunk_size":10000,"data_root":"var","dbt_send_anonymous_usage_stats":false,"dbt_threads":1,"dbt_version_check":false,"disk_floor_gib":0.0,"disk_reserve_gib":1.0,"duckdb_threads":2,"low_memory_warn_mib":1024,"memory_limit":"2GB","schema_version":1,"spill_dir":null}},"parent_release":"rel_golden_B_20261231T144310Z_4e0fb7eb","quarantined_rows":1,"reason_code":"OVER_REFUND","release_id":null,"run_id":"run_demo_20261231T144310Z_2594db3e","schema_version":1,"stage":"gate","started_at_utc":"2026-12-31T14:43:10.535810Z","status":"FAILED","step_no":3},{"batch_id":"B","changed_keys":0,"counts_by_feed":{},"data_cutoff_utc":"2025-01-14T00:00:00.000000Z","dataset_id":"golden","duplicates":0,"error_summary":null,"evidence":{"active_release":"rel_golden_B_20261231T144310Z_4e0fb7eb","business_digest":"7f2ad24830954dcb7642202827b78721714ef3e253e6b3be46f9f8be85a25458","generation":2},"finished_at_utc":"2026-12-31T14:43:10.440661Z","git_revision":"2c1eca7eb929","input_rows":2,"operation":"demo","output_rows":null,"parameters":{"attempt_number":1,"batch_id":"B","mart_strategy":"p0_full","settings":{"chunk_size":10000,"data_root":"var","dbt_send_anonymous_usage_stats":false,"dbt_threads":1,"dbt_version_check":false,"disk_floor_gib":0.0,"disk_reserve_gib":1.0,"duckdb_threads":2,"low_memory_warn_mib":1024,"memory_limit":"2GB","schema_version":1,"spill_dir":null}},"parent_release":"rel_golden_B_20261231T144310Z_4e0fb7eb","quarantined_rows":0,"reason_code":null,"release_id":"rel_golden_B_20261231T144310Z_4e0fb7eb","run_id":"run_demo_20261231T144310Z_521bad1f","schema_version":1,"stage":"admit","started_at_utc":"2026-12-31T14:43:10.440661Z","status":"NO_OP","step_no":2},{"batch_id":"B","changed_keys":7,"counts_by_feed":{"booking_events":{"accepted":0,"physical":0,"quarantined":0,"replay":0},"bookings":{"accepted":0,"physical":0,"quarantined":0,"replay":0},"customer_versions":{"accepted":0,"physical":0,"quarantined":0,"replay":0},"flights":{"accepted":0,"physical":0,"quarantined":0,"replay":0},"payments":{"accepted":0,"physical":1,"quarantined":0,"replay":1},"promotions":{"accepted":0,"physical":0,"quarantined":0,"replay":0},"refunds":{"accepted":1,"physical":1,"quarantined":0,"replay":0}},"data_cutoff_utc":"2025-01-14T00:00:00.000000Z","dataset_id":"golden","duplicates":1,"error_summary":null,"evidence":{"business_digest":"7f2ad24830954dcb7642202827b78721714ef3e253e6b3be46f9f8be85a25458","checks_path":"releases/rel_golden_B_20261231T144310Z_4e0fb7eb/evidence/checks.json","generation":2,"reconciliation_path":"releases/rel_golden_B_20261231T144310Z_4e0fb7eb/evidence/reconciliation.json","warnings":0},"finished_at_utc":"2026-12-31T14:43:10.299414Z","git_revision":"2c1eca7eb929","input_rows":2,"operation":"demo","output_rows":5,"parameters":{"attempt_number":1,"batch_id":"B","mart_strategy":"p0_full","settings":{"chunk_size":10000,"data_root":"var","dbt_send_anonymous_usage_stats":false,"dbt_threads":1,"dbt_version_check":false,"disk_floor_gib":0.0,"disk_reserve_gib":1.0,"duckdb_threads":2,"low_memory_warn_mib":1024,"memory_limit":"2GB","schema_version":1,"spill_dir":null}},"parent_release":"rel_golden_A_20261231T144238Z_dc411cff","quarantined_rows":0,"reason_code":null,"release_id":"rel_golden_B_20261231T144310Z_4e0fb7eb","run_id":"run_demo_20261231T144238Z_685afee8","schema_version":1,"stage":"commit","started_at_utc":"2026-12-31T14:42:38.988669Z","status":"SUCCEEDED","step_no":3},{"batch_id":"A","changed_keys":34,"counts_by_feed":{"booking_events":{"accepted":11,"physical":11,"quarantined":0,"replay":0},"bookings":{"accepted":5,"physical":5,"quarantined":0,"replay":0},"customer_versions":{"accepted":5,"physical":5,"quarantined":0,"replay":0},"flights":{"accepted":3,"physical":3,"quarantined":0,"replay":0},"payments":{"accepted":6,"physical":6,"quarantined":0,"replay":0},"promotions":{"accepted":1,"physical":1,"quarantined":0,"replay":0},"refunds":{"accepted":3,"physical":3,"quarantined":0,"replay":0}},"data_cutoff_utc":"2025-01-13T00:00:00.000000Z","dataset_id":"golden","duplicates":0,"error_summary":null,"evidence":{"business_digest":"262a197a99310c10f321c9b607119b6aaeab0fde54797cfdf92660f26cbc0d9b","checks_path":"releases/rel_golden_A_20261231T144238Z_dc411cff/evidence/checks.json","generation":1,"reconciliation_path":"releases/rel_golden_A_20261231T144238Z_dc411cff/evidence/reconciliation.json","warnings":0},"finished_at_utc":"2026-12-31T14:42:38.829014Z","git_revision":"2c1eca7eb929","input_rows":34,"operation":"demo","output_rows":5,"parameters":{"attempt_number":1,"batch_id":"A","mart_strategy":"p0_full","settings":{"chunk_size":10000,"data_root":"var","dbt_send_anonymous_usage_stats":false,"dbt_threads":1,"dbt_version_check":false,"disk_floor_gib":0.0,"disk_reserve_gib":1.0,"duckdb_threads":2,"low_memory_warn_mib":1024,"memory_limit":"2GB","schema_version":1,"spill_dir":null}},"parent_release":null,"quarantined_rows":0,"reason_code":null,"release_id":"rel_golden_A_20261231T144238Z_dc411cff","run_id":"run_demo_20261231T144210Z_324d3f33","schema_version":1,"stage":"commit","started_at_utc":"2026-12-31T14:42:10.494703Z","status":"SUCCEEDED","step_no":3}]},"mode":"golden","schema_version":1,"snapshots":{"A":{"business_digest":"262a197a99310c10f321c9b607119b6aaeab0fde54797cfdf92660f26cbc0d9b","calendar_bounds":{"booking_max":"2025-01-03","booking_min":"2025-01-01"},"cohort_cube_reduced":false,"cutoff_utc":"2025-01-13T00:00:00.000000Z","drill_bookings":[{"airline_code":"AX","booked_at_utc":"2025-01-01T09:00:00Z","booking_date_utc":"2025-01-01","booking_id":"B1","customer_id":"C1","destination":"ORD","flight_id":"F1","last_event_type":"PAID","net_cents":8000,"origin":"JFK","paid_cents":10000,"promo_code":"SAVE20","received_at_utc":"2025-01-12T23:00:00Z","refund_cents":2000,"tier_at_booking":"BASIC"},{"airline_code":"AX","booked_at_utc":"2025-01-01T10:00:00Z","booking_date_utc":"2025-01-01","booking_id":"B2","customer_id":"C2","destination":"ORD","flight_id":"F1","last_event_type":"PAID","net_cents":20000,"origin":"JFK","paid_cents":20000,"promo_code":"NO_PROMO","received_at_utc":"2025-01-12T23:00:00Z","refund_cents":0,"tier_at_booking":"BASIC"},{"airline_code":"AX","booked_at_utc":"2025-01-02T09:00:00Z","booking_date_utc":"2025-01-02","booking_id":"B3","customer_id":"C3","destination":"BOS","flight_id":"F2","last_event_type":"CANCELLED","net_cents":0,"origin":"ORD","paid_cents":15000,"promo_code":"NO_PROMO","received_at_utc":"2025-01-12T23:00:00Z","refund_cents":15000,"tier_at_booking":"BASIC"},{"airline_code":"BY","booked_at_utc":"2025-01-02T10:00:00Z","booking_date_utc":"2025-01-02","booking_id":"B4","customer_id":"C4","destination":"SEA","flight_id":"F3","last_event_type":"EXPIRED","net_cents":0,"origin":"LAX","paid_cents":0,"promo_code":"NO_PROMO","received_at_utc":"2025-01-12T23:00:00Z","refund_cents":0,"tier_at_booking":"BASIC"},{"airline_code":"BY","booked_at_utc":"2025-01-03T09:00:00Z","booking_date_utc":"2025-01-03","booking_id":"B5","customer_id":"C1","destination":"SEA","flight_id":"F3","last_event_type":"PAID","net_cents":5000,"origin":"LAX","paid_cents":5000,"promo_code":"NO_PROMO","received_at_utc":"2025-01-12T23:00:00Z","refund_cents":0,"tier_at_booking":"GOLD"}],"drill_events":[{"booking_id":"B1","event_id":"B1-1","event_type":"CREATED","occurred_at_utc":"2025-01-01T09:00:00Z","sequence_no":1},{"booking_id":"B1","event_id":"B1-2","event_type":"PAID","occurred_at_utc":"2025-01-01T09:02:00Z","sequence_no":2},{"booking_id":"B2","event_id":"B2-1","event_type":"CREATED","occurred_at_utc":"2025-01-01T10:00:00Z","sequence_no":1},{"booking_id":"B2","event_id":"B2-2","event_type":"PAID","occurred_at_utc":"2025-01-01T10:01:00Z","sequence_no":2},{"booking_id":"B3","event_id":"B3-1","event_type":"CREATED","occurred_at_utc":"2025-01-02T09:00:00Z","sequence_no":1},{"booking_id":"B3","event_id":"B3-2","event_type":"PAID","occurred_at_utc":"2025-01-02T09:01:00Z","sequence_no":2},{"booking_id":"B3","event_id":"B3-3","event_type":"CANCELLED","occurred_at_utc":"2025-01-11T11:00:00Z","sequence_no":3},{"booking_id":"B4","event_id":"B4-1","event_type":"CREATED","occurred_at_utc":"2025-01-02T10:00:00Z","sequence_no":1},{"booking_id":"B4","event_id":"B4-2","event_type":"EXPIRED","occurred_at_utc":"2025-01-02T10:10:00Z","sequence_no":2},{"booking_id":"B5","event_id":"B5-1","event_type":"CREATED","occurred_at_utc":"2025-01-03T09:00:00Z","sequence_no":1},{"booking_id":"B5","event_id":"B5-2","event_type":"PAID","occurred_at_utc":"2025-01-03T09:01:00Z","sequence_no":2}],"drill_flights":[{"airline_code":"AX","arr_delay_min":30,"destination":"ORD","flight_date_local":"2025-01-10","flight_id":"F1","flight_no":"0101","origin":"JFK","outcome":"DELAYED","scheduled_dep_hhmm":"0900"},{"airline_code":"AX","arr_delay_min":null,"destination":"BOS","flight_date_local":"2025-01-11","flight_id":"F2","flight_no":"0102","origin":"ORD","outcome":"CANCELLED","scheduled_dep_hhmm":"1100"},{"airline_code":"BY","arr_delay_min":0,"destination":"SEA","flight_date_local":"2025-01-12","flight_id":"F3","flight_no":"0201","origin":"LAX","outcome":"ON_TIME","scheduled_dep_hhmm":"1300"}],"drill_movements":[{"booking_id":"B1","event_at_utc":"2025-01-01T09:02:00Z","method":"CARD","movement_id":"P2","movement_kind":"CAPTURE","received_at_utc":"2025-01-12T23:00:00Z","signed_cents":10000,"transaction_date_utc":"2025-01-01"},{"booking_id":"B2","event_at_utc":"2025-01-01T10:01:00Z","method":"CARD","movement_id":"P3","movement_kind":"CAPTURE","received_at_utc":"2025-01-12T23:00:00Z","signed_cents":20000,"transaction_date_utc":"2025-01-01"},{"booking_id":"B3","event_at_utc":"2025-01-02T09:01:00Z","method":"WALLET","movement_id":"P4","movement_kind":"CAPTURE","received_at_utc":"2025-01-12T23:00:00Z","signed_cents":15000,"transaction_date_utc":"2025-01-02"},{"booking_id":"B5","event_at_utc":"2025-01-03T09:01:00Z","method":"WALLET","movement_id":"P6","movement_kind":"CAPTURE","received_at_utc":"2025-01-12T23:00:00Z","signed_cents":5000,"transaction_date_utc":"2025-01-03"},{"booking_id":"B1","event_at_utc":"2025-01-10T20:00:00Z","method":"CARD","movement_id":"R1","movement_kind":"REFUND","received_at_utc":"2025-01-12T23:00:00Z","signed_cents":-2000,"transaction_date_utc":"2025-01-10"},{"booking_id":"B3","event_at_utc":"2025-01-11T16:00:00Z","method":"WALLET","movement_id":"R2","movement_kind":"REFUND","received_at_utc":"2025-01-12T23:00:00Z","signed_cents":-15000,"transaction_date_utc":"2025-01-11"}],"drill_payments":[{"attempt_date_utc":"2025-01-01","attempted_at_utc":"2025-01-01T09:01:00Z","booking_id":"B1","captured_cents":0,"method":"CARD","payment_id":"P1","received_at_utc":"2025-01-12T23:00:00Z","requested_cents":10000,"status":"FAILED"},{"attempt_date_utc":"2025-01-01","attempted_at_utc":"2025-01-01T09:02:00Z","booking_id":"B1","captured_cents":10000,"method":"CARD","payment_id":"P2","received_at_utc":"2025-01-12T23:00:00Z","requested_cents":10000,"status":"SUCCEEDED"},{"attempt_date_utc":"2025-01-01","attempted_at_utc":"2025-01-01T10:01:00Z","booking_id":"B2","captured_cents":20000,"method":"CARD","payment_id":"P3","received_at_utc":"2025-01-12T23:00:00Z","requested_cents":20000,"status":"SUCCEEDED"},{"attempt_date_utc":"2025-01-02","attempted_at_utc":"2025-01-02T09:01:00Z","booking_id":"B3","captured_cents":15000,"method":"WALLET","payment_id":"P4","received_at_utc":"2025-01-12T23:00:00Z","requested_cents":15000,"status":"SUCCEEDED"},{"attempt_date_utc":"2025-01-02","attempted_at_utc":"2025-01-02T10:01:00Z","booking_id":"B4","captured_cents":0,"method":"CARD","payment_id":"P5","received_at_utc":"2025-01-12T23:00:00Z","requested_cents":9000,"status":"FAILED"},{"attempt_date_utc":"2025-01-03","attempted_at_utc":"2025-01-03T09:01:00Z","booking_id":"B5","captured_cents":5000,"method":"WALLET","payment_id":"P6","received_at_utc":"2025-01-12T23:00:00Z","requested_cents":5000,"status":"SUCCEEDED"}],"drill_refunds":[{"amount_cents":2000,"booking_id":"B1","effective_refund_cents":2000,"method":"CARD","payment_id":"P2","received_at_utc":"2025-01-12T23:00:00Z","refund_id":"R1","requested_at_utc":"2025-01-10T18:00:00Z","resolution_date_utc":"2025-01-10","resolved_at_utc":"2025-01-10T20:00:00Z","status":"SUCCEEDED"},{"amount_cents":15000,"booking_id":"B3","effective_refund_cents":15000,"method":"WALLET","payment_id":"P4","received_at_utc":"2025-01-12T23:00:00Z","refund_id":"R2","requested_at_utc":"2025-01-11T12:00:00Z","resolution_date_utc":"2025-01-11","resolved_at_utc":"2025-01-11T16:00:00Z","status":"SUCCEEDED"},{"amount_cents":500,"booking_id":"B2","effective_refund_cents":0,"method":"CARD","payment_id":"P3","received_at_utc":"2025-01-12T23:00:00Z","refund_id":"R_FAIL","requested_at_utc":"2025-01-11T13:00:00Z","resolution_date_utc":"2025-01-11","resolved_at_utc":"2025-01-11T14:00:00Z","status":"FAILED"}],"drill_sample_limit":5,"fanout_demo":{"bad_left_join_capture_cents":50000,"correct_capture_cents":50000,"correct_net_cents":33000,"inflation_cents":0},"flight_cube_reduced":false,"k11_exact_all_period":{"paying_customers":3,"repeat_customers":1},"k11_truncated":false,"mart_booking_cohort_daily":[{"airline_code":"AX","booking_count":2,"booking_date_utc":"2025-01-01","destination":"ORD","net_cents":28000,"origin":"JFK","paid_cents":30000,"paid_count":2,"refund_cents":2000,"refunded_paid_count":1},{"airline_code":"BY","booking_count":1,"booking_date_utc":"2025-01-02","destination":"SEA","net_cents":0,"origin":"LAX","paid_cents":0,"paid_count":0,"refund_cents":0,"refunded_paid_count":0},{"airline_code":"AX","booking_count":1,"booking_date_utc":"2025-01-02","destination":"BOS","net_cents":0,"origin":"ORD","paid_cents":15000,"paid_count":1,"refund_cents":15000,"refunded_paid_count":1},{"airline_code":"BY","booking_count":1,"booking_date_utc":"2025-01-03","destination":"SEA","net_cents":5000,"origin":"LAX","paid_cents":5000,"paid_count":1,"refund_cents":0,"refunded_paid_count":0}],"mart_cashflow_daily":[{"capture_cents":30000,"method":"CARD","net_flow_cents":30000,"refund_cents":0,"resolution_seconds":0,"successful_refund_count":0,"transaction_date_utc":"2025-01-01"},{"capture_cents":15000,"method":"WALLET","net_flow_cents":15000,"refund_cents":0,"resolution_seconds":0,"successful_refund_count":0,"transaction_date_utc":"2025-01-02"},{"capture_cents":5000,"method":"WALLET","net_flow_cents":5000,"refund_cents":0,"resolution_seconds":0,"successful_refund_count":0,"transaction_date_utc":"2025-01-03"},{"capture_cents":0,"method":"CARD","net_flow_cents":-2000,"refund_cents":2000,"resolution_seconds":7200,"successful_refund_count":1,"transaction_date_utc":"2025-01-10"},{"capture_cents":0,"method":"WALLET","net_flow_cents":-15000,"refund_cents":15000,"resolution_seconds":14400,"successful_refund_count":1,"transaction_date_utc":"2025-01-11"}],"mart_flight_daily":[{"airline_code":"AX","cancelled_count":0,"delayed_count":1,"destination":"ORD","diverted_count":0,"eligible_count":1,"flight_count":1,"flight_date_local":"2025-01-10","origin":"JFK"},{"airline_code":"AX","cancelled_count":1,"delayed_count":0,"destination":"BOS","diverted_count":0,"eligible_count":0,"flight_count":1,"flight_date_local":"2025-01-11","origin":"ORD"},{"airline_code":"BY","cancelled_count":0,"delayed_count":0,"destination":"SEA","diverted_count":0,"eligible_count":1,"flight_count":1,"flight_date_local":"2025-01-12","origin":"LAX"}],"mart_payment_daily":[{"attempt_count":3,"attempt_date_utc":"2025-01-01","captured_cents":30000,"failed_count":1,"method":"CARD","success_count":2},{"attempt_count":1,"attempt_date_utc":"2025-01-02","captured_cents":0,"failed_count":1,"method":"CARD","success_count":0},{"attempt_count":1,"attempt_date_utc":"2025-01-02","captured_cents":15000,"failed_count":0,"method":"WALLET","success_count":1},{"attempt_count":1,"attempt_date_utc":"2025-01-03","captured_cents":5000,"failed_count":0,"method":"WALLET","success_count":1}],"mart_refund_impact":[{"airline_code":"AX","booking_date_utc":"2025-01-01","booking_id":"B1","customer_id":"C1","destination":"ORD","flight_date_local":"2025-01-10","flight_id":"F1","has_refund":true,"origin":"JFK","outcome":"DELAYED","paid_cents":10000,"refund_cents":2000},{"airline_code":"AX","booking_date_utc":"2025-01-01","booking_id":"B2","customer_id":"C2","destination":"ORD","flight_date_local":"2025-01-10","flight_id":"F1","has_refund":false,"origin":"JFK","outcome":"DELAYED","paid_cents":20000,"refund_cents":0},{"airline_code":"AX","booking_date_utc":"2025-01-02","booking_id":"B3","customer_id":"C3","destination":"BOS","flight_date_local":"2025-01-11","flight_id":"F2","has_refund":true,"origin":"ORD","outcome":"CANCELLED","paid_cents":15000,"refund_cents":15000},{"airline_code":"BY","booking_date_utc":"2025-01-03","booking_id":"B5","customer_id":"C1","destination":"SEA","flight_date_local":"2025-01-12","flight_id":"F3","has_refund":false,"origin":"LAX","outcome":"ON_TIME","paid_cents":5000,"refund_cents":0}],"release_id":"rel_golden_A_20261231T144238Z_dc411cff","sampled_drill":false,"total_booking_population":5},"B":{"business_digest":"7f2ad24830954dcb7642202827b78721714ef3e253e6b3be46f9f8be85a25458","calendar_bounds":{"booking_max":"2025-01-03","booking_min":"2025-01-01"},"cohort_cube_reduced":false,"cutoff_utc":"2025-01-14T00:00:00.000000Z","drill_bookings":[{"airline_code":"AX","booked_at_utc":"2025-01-01T09:00:00Z","booking_date_utc":"2025-01-01","booking_id":"B1","customer_id":"C1","destination":"ORD","flight_id":"F1","last_event_type":"PAID","net_cents":7000,"origin":"JFK","paid_cents":10000,"promo_code":"SAVE20","received_at_utc":"2025-01-12T23:00:00Z","refund_cents":3000,"tier_at_booking":"BASIC"},{"airline_code":"AX","booked_at_utc":"2025-01-01T10:00:00Z","booking_date_utc":"2025-01-01","booking_id":"B2","customer_id":"C2","destination":"ORD","flight_id":"F1","last_event_type":"PAID","net_cents":20000,"origin":"JFK","paid_cents":20000,"promo_code":"NO_PROMO","received_at_utc":"2025-01-12T23:00:00Z","refund_cents":0,"tier_at_booking":"BASIC"},{"airline_code":"AX","booked_at_utc":"2025-01-02T09:00:00Z","booking_date_utc":"2025-01-02","booking_id":"B3","customer_id":"C3","destination":"BOS","flight_id":"F2","last_event_type":"CANCELLED","net_cents":0,"origin":"ORD","paid_cents":15000,"promo_code":"NO_PROMO","received_at_utc":"2025-01-12T23:00:00Z","refund_cents":15000,"tier_at_booking":"BASIC"},{"airline_code":"BY","booked_at_utc":"2025-01-02T10:00:00Z","booking_date_utc":"2025-01-02","booking_id":"B4","customer_id":"C4","destination":"SEA","flight_id":"F3","last_event_type":"EXPIRED","net_cents":0,"origin":"LAX","paid_cents":0,"promo_code":"NO_PROMO","received_at_utc":"2025-01-12T23:00:00Z","refund_cents":0,"tier_at_booking":"BASIC"},{"airline_code":"BY","booked_at_utc":"2025-01-03T09:00:00Z","booking_date_utc":"2025-01-03","booking_id":"B5","customer_id":"C1","destination":"SEA","flight_id":"F3","last_event_type":"PAID","net_cents":5000,"origin":"LAX","paid_cents":5000,"promo_code":"NO_PROMO","received_at_utc":"2025-01-12T23:00:00Z","refund_cents":0,"tier_at_booking":"GOLD"}],"drill_events":[{"booking_id":"B1","event_id":"B1-1","event_type":"CREATED","occurred_at_utc":"2025-01-01T09:00:00Z","sequence_no":1},{"booking_id":"B1","event_id":"B1-2","event_type":"PAID","occurred_at_utc":"2025-01-01T09:02:00Z","sequence_no":2},{"booking_id":"B2","event_id":"B2-1","event_type":"CREATED","occurred_at_utc":"2025-01-01T10:00:00Z","sequence_no":1},{"booking_id":"B2","event_id":"B2-2","event_type":"PAID","occurred_at_utc":"2025-01-01T10:01:00Z","sequence_no":2},{"booking_id":"B3","event_id":"B3-1","event_type":"CREATED","occurred_at_utc":"2025-01-02T09:00:00Z","sequence_no":1},{"booking_id":"B3","event_id":"B3-2","event_type":"PAID","occurred_at_utc":"2025-01-02T09:01:00Z","sequence_no":2},{"booking_id":"B3","event_id":"B3-3","event_type":"CANCELLED","occurred_at_utc":"2025-01-11T11:00:00Z","sequence_no":3},{"booking_id":"B4","event_id":"B4-1","event_type":"CREATED","occurred_at_utc":"2025-01-02T10:00:00Z","sequence_no":1},{"booking_id":"B4","event_id":"B4-2","event_type":"EXPIRED","occurred_at_utc":"2025-01-02T10:10:00Z","sequence_no":2},{"booking_id":"B5","event_id":"B5-1","event_type":"CREATED","occurred_at_utc":"2025-01-03T09:00:00Z","sequence_no":1},{"booking_id":"B5","event_id":"B5-2","event_type":"PAID","occurred_at_utc":"2025-01-03T09:01:00Z","sequence_no":2}],"drill_flights":[{"airline_code":"AX","arr_delay_min":30,"destination":"ORD","flight_date_local":"2025-01-10","flight_id":"F1","flight_no":"0101","origin":"JFK","outcome":"DELAYED","scheduled_dep_hhmm":"0900"},{"airline_code":"AX","arr_delay_min":null,"destination":"BOS","flight_date_local":"2025-01-11","flight_id":"F2","flight_no":"0102","origin":"ORD","outcome":"CANCELLED","scheduled_dep_hhmm":"1100"},{"airline_code":"BY","arr_delay_min":0,"destination":"SEA","flight_date_local":"2025-01-12","flight_id":"F3","flight_no":"0201","origin":"LAX","outcome":"ON_TIME","scheduled_dep_hhmm":"1300"}],"drill_movements":[{"booking_id":"B1","event_at_utc":"2025-01-01T09:02:00Z","method":"CARD","movement_id":"P2","movement_kind":"CAPTURE","received_at_utc":"2025-01-12T23:00:00Z","signed_cents":10000,"transaction_date_utc":"2025-01-01"},{"booking_id":"B2","event_at_utc":"2025-01-01T10:01:00Z","method":"CARD","movement_id":"P3","movement_kind":"CAPTURE","received_at_utc":"2025-01-12T23:00:00Z","signed_cents":20000,"transaction_date_utc":"2025-01-01"},{"booking_id":"B3","event_at_utc":"2025-01-02T09:01:00Z","method":"WALLET","movement_id":"P4","movement_kind":"CAPTURE","received_at_utc":"2025-01-12T23:00:00Z","signed_cents":15000,"transaction_date_utc":"2025-01-02"},{"booking_id":"B5","event_at_utc":"2025-01-03T09:01:00Z","method":"WALLET","movement_id":"P6","movement_kind":"CAPTURE","received_at_utc":"2025-01-12T23:00:00Z","signed_cents":5000,"transaction_date_utc":"2025-01-03"},{"booking_id":"B1","event_at_utc":"2025-01-10T20:00:00Z","method":"CARD","movement_id":"R1","movement_kind":"REFUND","received_at_utc":"2025-01-12T23:00:00Z","signed_cents":-2000,"transaction_date_utc":"2025-01-10"},{"booking_id":"B1","event_at_utc":"2025-01-10T22:00:00Z","method":"CARD","movement_id":"R3","movement_kind":"REFUND","received_at_utc":"2025-01-13T08:00:00Z","signed_cents":-1000,"transaction_date_utc":"2025-01-10"},{"booking_id":"B3","event_at_utc":"2025-01-11T16:00:00Z","method":"WALLET","movement_id":"R2","movement_kind":"REFUND","received_at_utc":"2025-01-12T23:00:00Z","signed_cents":-15000,"transaction_date_utc":"2025-01-11"}],"drill_payments":[{"attempt_date_utc":"2025-01-01","attempted_at_utc":"2025-01-01T09:01:00Z","booking_id":"B1","captured_cents":0,"method":"CARD","payment_id":"P1","received_at_utc":"2025-01-12T23:00:00Z","requested_cents":10000,"status":"FAILED"},{"attempt_date_utc":"2025-01-01","attempted_at_utc":"2025-01-01T09:02:00Z","booking_id":"B1","captured_cents":10000,"method":"CARD","payment_id":"P2","received_at_utc":"2025-01-12T23:00:00Z","requested_cents":10000,"status":"SUCCEEDED"},{"attempt_date_utc":"2025-01-01","attempted_at_utc":"2025-01-01T10:01:00Z","booking_id":"B2","captured_cents":20000,"method":"CARD","payment_id":"P3","received_at_utc":"2025-01-12T23:00:00Z","requested_cents":20000,"status":"SUCCEEDED"},{"attempt_date_utc":"2025-01-02","attempted_at_utc":"2025-01-02T09:01:00Z","booking_id":"B3","captured_cents":15000,"method":"WALLET","payment_id":"P4","received_at_utc":"2025-01-12T23:00:00Z","requested_cents":15000,"status":"SUCCEEDED"},{"attempt_date_utc":"2025-01-02","attempted_at_utc":"2025-01-02T10:01:00Z","booking_id":"B4","captured_cents":0,"method":"CARD","payment_id":"P5","received_at_utc":"2025-01-12T23:00:00Z","requested_cents":9000,"status":"FAILED"},{"attempt_date_utc":"2025-01-03","attempted_at_utc":"2025-01-03T09:01:00Z","booking_id":"B5","captured_cents":5000,"method":"WALLET","payment_id":"P6","received_at_utc":"2025-01-12T23:00:00Z","requested_cents":5000,"status":"SUCCEEDED"}],"drill_refunds":[{"amount_cents":2000,"booking_id":"B1","effective_refund_cents":2000,"method":"CARD","payment_id":"P2","received_at_utc":"2025-01-12T23:00:00Z","refund_id":"R1","requested_at_utc":"2025-01-10T18:00:00Z","resolution_date_utc":"2025-01-10","resolved_at_utc":"2025-01-10T20:00:00Z","status":"SUCCEEDED"},{"amount_cents":15000,"booking_id":"B3","effective_refund_cents":15000,"method":"WALLET","payment_id":"P4","received_at_utc":"2025-01-12T23:00:00Z","refund_id":"R2","requested_at_utc":"2025-01-11T12:00:00Z","resolution_date_utc":"2025-01-11","resolved_at_utc":"2025-01-11T16:00:00Z","status":"SUCCEEDED"},{"amount_cents":1000,"booking_id":"B1","effective_refund_cents":1000,"method":"CARD","payment_id":"P2","received_at_utc":"2025-01-13T08:00:00Z","refund_id":"R3","requested_at_utc":"2025-01-10T19:00:00Z","resolution_date_utc":"2025-01-10","resolved_at_utc":"2025-01-10T22:00:00Z","status":"SUCCEEDED"},{"amount_cents":500,"booking_id":"B2","effective_refund_cents":0,"method":"CARD","payment_id":"P3","received_at_utc":"2025-01-12T23:00:00Z","refund_id":"R_FAIL","requested_at_utc":"2025-01-11T13:00:00Z","resolution_date_utc":"2025-01-11","resolved_at_utc":"2025-01-11T14:00:00Z","status":"FAILED"}],"drill_sample_limit":5,"fanout_demo":{"bad_left_join_capture_cents":60000,"correct_capture_cents":50000,"correct_net_cents":32000,"inflation_cents":10000},"flight_cube_reduced":false,"k11_exact_all_period":{"paying_customers":3,"repeat_customers":1},"k11_truncated":false,"mart_booking_cohort_daily":[{"airline_code":"AX","booking_count":2,"booking_date_utc":"2025-01-01","destination":"ORD","net_cents":27000,"origin":"JFK","paid_cents":30000,"paid_count":2,"refund_cents":3000,"refunded_paid_count":1},{"airline_code":"BY","booking_count":1,"booking_date_utc":"2025-01-02","destination":"SEA","net_cents":0,"origin":"LAX","paid_cents":0,"paid_count":0,"refund_cents":0,"refunded_paid_count":0},{"airline_code":"AX","booking_count":1,"booking_date_utc":"2025-01-02","destination":"BOS","net_cents":0,"origin":"ORD","paid_cents":15000,"paid_count":1,"refund_cents":15000,"refunded_paid_count":1},{"airline_code":"BY","booking_count":1,"booking_date_utc":"2025-01-03","destination":"SEA","net_cents":5000,"origin":"LAX","paid_cents":5000,"paid_count":1,"refund_cents":0,"refunded_paid_count":0}],"mart_cashflow_daily":[{"capture_cents":30000,"method":"CARD","net_flow_cents":30000,"refund_cents":0,"resolution_seconds":0,"successful_refund_count":0,"transaction_date_utc":"2025-01-01"},{"capture_cents":15000,"method":"WALLET","net_flow_cents":15000,"refund_cents":0,"resolution_seconds":0,"successful_refund_count":0,"transaction_date_utc":"2025-01-02"},{"capture_cents":5000,"method":"WALLET","net_flow_cents":5000,"refund_cents":0,"resolution_seconds":0,"successful_refund_count":0,"transaction_date_utc":"2025-01-03"},{"capture_cents":0,"method":"CARD","net_flow_cents":-3000,"refund_cents":3000,"resolution_seconds":18000,"successful_refund_count":2,"transaction_date_utc":"2025-01-10"},{"capture_cents":0,"method":"WALLET","net_flow_cents":-15000,"refund_cents":15000,"resolution_seconds":14400,"successful_refund_count":1,"transaction_date_utc":"2025-01-11"}],"mart_flight_daily":[{"airline_code":"AX","cancelled_count":0,"delayed_count":1,"destination":"ORD","diverted_count":0,"eligible_count":1,"flight_count":1,"flight_date_local":"2025-01-10","origin":"JFK"},{"airline_code":"AX","cancelled_count":1,"delayed_count":0,"destination":"BOS","diverted_count":0,"eligible_count":0,"flight_count":1,"flight_date_local":"2025-01-11","origin":"ORD"},{"airline_code":"BY","cancelled_count":0,"delayed_count":0,"destination":"SEA","diverted_count":0,"eligible_count":1,"flight_count":1,"flight_date_local":"2025-01-12","origin":"LAX"}],"mart_payment_daily":[{"attempt_count":3,"attempt_date_utc":"2025-01-01","captured_cents":30000,"failed_count":1,"method":"CARD","success_count":2},{"attempt_count":1,"attempt_date_utc":"2025-01-02","captured_cents":0,"failed_count":1,"method":"CARD","success_count":0},{"attempt_count":1,"attempt_date_utc":"2025-01-02","captured_cents":15000,"failed_count":0,"method":"WALLET","success_count":1},{"attempt_count":1,"attempt_date_utc":"2025-01-03","captured_cents":5000,"failed_count":0,"method":"WALLET","success_count":1}],"mart_refund_impact":[{"airline_code":"AX","booking_date_utc":"2025-01-01","booking_id":"B1","customer_id":"C1","destination":"ORD","flight_date_local":"2025-01-10","flight_id":"F1","has_refund":true,"origin":"JFK","outcome":"DELAYED","paid_cents":10000,"refund_cents":3000},{"airline_code":"AX","booking_date_utc":"2025-01-01","booking_id":"B2","customer_id":"C2","destination":"ORD","flight_date_local":"2025-01-10","flight_id":"F1","has_refund":false,"origin":"JFK","outcome":"DELAYED","paid_cents":20000,"refund_cents":0},{"airline_code":"AX","booking_date_utc":"2025-01-02","booking_id":"B3","customer_id":"C3","destination":"BOS","flight_date_local":"2025-01-11","flight_id":"F2","has_refund":true,"origin":"ORD","outcome":"CANCELLED","paid_cents":15000,"refund_cents":15000},{"airline_code":"BY","booking_date_utc":"2025-01-03","booking_id":"B5","customer_id":"C1","destination":"SEA","flight_date_local":"2025-01-12","flight_id":"F3","has_refund":false,"origin":"LAX","outcome":"ON_TIME","paid_cents":5000,"refund_cents":0}],"release_id":"rel_golden_B_20261231T144310Z_4e0fb7eb","sampled_drill":false,"total_booking_population":5}},"sql_excerpts":{"fanout_demo":"-- Fan-out demonstration and equal-amount SUM(DISTINCT) counterexample.\n-- Intentionally kept EXCLUSIVELY under warehouse/analyses/ and NEVER referenced by production models or dashboard KPIs.\n-- On Golden B:\n--   * Direct booking -\u003e succeeded payment LEFT JOIN succeeded refund duplicates P2 (10000 cents) across R1 and R3 -\u003e 60000 cents (WRONG).\n--   * Pre-aggregated int_capture_by_booking -\u003e 50000 cents (CORRECT).\n-- On the T18 equal-amount pair (two distinct 10000-cent captures):\n--   * SUM(DISTINCT captured_cents) collapses two legitimate payments into 10000 cents (WRONG).\n--   * Pre-aggregated int_capture_by_booking preserves both -\u003e 20000 cents (CORRECT).\n\nwith bad_left_join as (\n    select\n        cast(coalesce(sum(p.captured_cents), 0) as bigint) as bad_left_join_capture_cents,\n        cast(coalesce(sum(distinct p.captured_cents), 0) as bigint) as incorrect_sum_distinct_capture_cents\n    from {{ ref('fact_bookings') }} b\n    join {{ ref('fact_payments') }} p\n        on b.booking_id = p.booking_id\n       and p.status = 'SUCCEEDED'\n    left join {{ ref('fact_refunds') }} r\n        on p.payment_id = r.payment_id\n       and r.status = 'SUCCEEDED'\n),\ncorrect_rollup as (\n    select\n        cast(coalesce(sum(paid_cents), 0) as bigint) as correct_capture_cents,\n        cast(coalesce(sum(refund_cents), 0) as bigint) as correct_refund_cents,\n        cast(coalesce(sum(net_cents), 0) as bigint) as correct_net_cents\n    from {{ ref('int_booking_economics') }}\n)\nselect\n    bad.bad_left_join_capture_cents,\n    bad.incorrect_sum_distinct_capture_cents,\n    ok.correct_capture_cents,\n    bad.bad_left_join_capture_cents - ok.correct_capture_cents as inflation_cents,\n    ok.correct_refund_cents,\n    ok.correct_net_cents\nfrom bad_left_join bad\ncross join correct_rollup ok","int_booking_economics":"{{\n    config(\n        materialized='incremental',\n        unique_key='booking_id',\n        incremental_strategy='delete+insert',\n        on_schema_change='fail'\n    )\n}}\n\nwith booking_spine as (\n    select booking_id\n    from {{ ref('fact_bookings') }} as b\n    {{ impacted_key_filter('bookings', 'b.booking_id') }}\n),\nranked_events as (\n    select\n        e.booking_id,\n        e.event_type,\n        row_number() over (\n            partition by e.booking_id\n            order by e.occurred_at_utc desc, e.sequence_no desc\n        ) as rn\n    from {{ ref('fact_booking_status_events') }} e\n    join booking_spine bs\n      on e.booking_id = bs.booking_id\n),\nfinal_event as (\n    select\n        booking_id,\n        event_type as last_event_type\n    from ranked_events\n    where rn = 1\n)\nselect\n    b.booking_id,\n    coalesce(c.paid_cents, cast(0 as bigint)) as paid_cents,\n    coalesce(r.refund_cents, cast(0 as bigint)) as refund_cents,\n    coalesce(c.paid_cents, cast(0 as bigint)) - coalesce(r.refund_cents, cast(0 as bigint)) as net_cents,\n    coalesce(c.attempt_count, cast(0 as bigint)) as attempt_count,\n    coalesce(c.success_count, cast(0 as bigint)) as success_count,\n    coalesce(r.refund_count, cast(0 as bigint)) as refund_count,\n    coalesce(r.resolution_seconds, cast(0 as bigint)) as resolution_seconds,\n    (coalesce(c.success_count, cast(0 as bigint)) = 1) as paid_flag,\n    (coalesce(r.refund_count, cast(0 as bigint)) \u003e 0) as has_refund,\n    fe.last_event_type\nfrom booking_spine b\nleft join {{ ref('int_capture_by_booking') }} c\n    on b.booking_id = c.booking_id\nleft join {{ ref('int_refund_by_booking') }} r\n    on b.booking_id = r.booking_id\nleft join final_event fe\n    on b.booking_id = fe.booking_id","mart_booking_cohort_daily":"{{\n    config(\n        materialized='incremental' if var('mart_strategy', 'p0_full') == 'p1_partition_replace' else 'table',\n        incremental_strategy='append',\n        on_schema_change='fail',\n        pre_hook=\"{{ impacted_day_partition_cleanup('cohort_days', 'booking_date_utc') }}\"\n    )\n}}\n\nselect\n    b.booking_date_utc,\n    f.origin,\n    f.destination,\n    f.airline_code,\n    cast(count(*) as bigint) as booking_count,\n    {{ bool_count('e.paid_flag') }} as paid_count,\n    cast(coalesce(sum(e.paid_cents), 0) as bigint) as paid_cents,\n    cast(coalesce(sum(e.refund_cents), 0) as bigint) as refund_cents,\n    cast(coalesce(sum(e.net_cents), 0) as bigint) as net_cents,\n    {{ bool_count('e.paid_flag and e.has_refund') }} as refunded_paid_count\nfrom {{ ref('fact_bookings') }} b\njoin {{ ref('int_booking_economics') }} e\n    on b.booking_id = e.booking_id\njoin {{ ref('fact_flight_operations') }} f\n    on b.flight_id = f.flight_id\n{{ impacted_day_partition_filter('cohort_days', 'b.booking_date_utc', 'where') }}\ngroup by\n    b.booking_date_utc,\n    f.origin,\n    f.destination,\n    f.airline_code\norder by\n    b.booking_date_utc asc,\n    f.origin asc,\n    f.destination asc,\n    f.airline_code asc","mart_cashflow_daily":"{{\n    config(\n        materialized='incremental' if var('mart_strategy', 'p0_full') == 'p1_partition_replace' else 'table',\n        incremental_strategy='append',\n        on_schema_change='fail',\n        pre_hook=\"{{ impacted_day_partition_cleanup('cashflow_days', 'transaction_date_utc') }}\"\n    )\n}}\n\nwith capture_movements as (\n    select\n        attempt_date_utc as transaction_date_utc,\n        method,\n        captured_cents as capture_cents,\n        cast(0 as bigint) as refund_cents,\n        cast(0 as bigint) as successful_refund_count,\n        cast(0 as bigint) as resolution_seconds\n    from {{ ref('fact_payments') }}\n    where status = 'SUCCEEDED'\n        {{ impacted_day_partition_filter('cashflow_days', 'attempt_date_utc', 'and') }}\n),\nrefund_movements as (\n    select\n        r.resolution_date_utc as transaction_date_utc,\n        p.method,\n        cast(0 as bigint) as capture_cents,\n        r.effective_refund_cents as refund_cents,\n        cast(1 as bigint) as successful_refund_count,\n        r.resolution_seconds\n    from {{ ref('fact_refunds') }} r\n    join {{ ref('fact_payments') }} p\n        on r.payment_id = p.payment_id\n    where r.status = 'SUCCEEDED'\n        {{ impacted_day_partition_filter('cashflow_days', 'r.resolution_date_utc', 'and') }}\n),\nall_movements as (\n    select * from capture_movements\n    union all\n    select * from refund_movements\n)\nselect\n    transaction_date_utc,\n    method,\n    cast(coalesce(sum(capture_cents), 0) as bigint) as capture_cents,\n    cast(coalesce(sum(refund_cents), 0) as bigint) as refund_cents,\n    cast(coalesce(sum(capture_cents), 0) - coalesce(sum(refund_cents), 0) as bigint) as net_flow_cents,\n    cast(coalesce(sum(successful_refund_count), 0) as bigint) as successful_refund_count,\n    cast(coalesce(sum(resolution_seconds), 0) as bigint) as resolution_seconds\nfrom all_movements\ngroup by\n    transaction_date_utc,\n    method\norder by\n    transaction_date_utc asc,\n    method asc","mart_flight_daily":"{{\n    config(\n        materialized='incremental' if var('mart_strategy', 'p0_full') == 'p1_partition_replace' else 'table',\n        incremental_strategy='append',\n        on_schema_change='fail',\n        pre_hook=\"{{ impacted_day_partition_cleanup('flight_days', 'flight_date_local') }}\"\n    )\n}}\n\nselect\n    flight_date_local,\n    origin,\n    destination,\n    airline_code,\n    cast(count(*) as bigint) as flight_count,\n    {{ bool_count('cancelled') }} as cancelled_count,\n    {{ bool_count('diverted') }} as diverted_count,\n    {{ bool_count('eligible_arrival') }} as eligible_count,\n    {{ bool_count('delayed_arrival') }} as delayed_count\nfrom {{ ref('fact_flight_operations') }}\n{{ impacted_day_partition_filter('flight_days', 'flight_date_local', 'where') }}\ngroup by\n    flight_date_local,\n    origin,\n    destination,\n    airline_code\norder by\n    flight_date_local asc,\n    origin asc,\n    destination asc,\n    airline_code asc","mart_payment_daily":"{{\n    config(\n        materialized='incremental' if var('mart_strategy', 'p0_full') == 'p1_partition_replace' else 'table',\n        incremental_strategy='append',\n        on_schema_change='fail',\n        pre_hook=\"{{ impacted_day_partition_cleanup('payment_days', 'attempt_date_utc') }}\"\n    )\n}}\n\nselect\n    attempt_date_utc,\n    method,\n    cast(count(*) as bigint) as attempt_count,\n    cast(sum(case when status = 'SUCCEEDED' then 1 else 0 end) as bigint) as success_count,\n    cast(sum(case when status = 'FAILED' then 1 else 0 end) as bigint) as failed_count,\n    cast(coalesce(sum(case when status = 'SUCCEEDED' then captured_cents else 0 end), 0) as bigint) as captured_cents\nfrom {{ ref('fact_payments') }}\n{{ impacted_day_partition_filter('payment_days', 'attempt_date_utc', 'where') }}\ngroup by\n    attempt_date_utc,\n    method\norder by\n    attempt_date_utc asc,\n    method asc"}}</script>
+  <script>
+(function () {
+  "use strict";
+
+  var SVG_NS = "http://www.w3.org/2000/svg";
+  var PAYLOAD = null;
+  var ACTIVE_TAB = "overview";
+  var VIEWED_SNAP_KEY = null;
+  var LAST_TRIGGER_EL = null;
+
+  var FILTERS = {
+    overview: { from: "", to: "", route: "ALL", airline: "ALL" },
+    cashflow: { from: "", to: "", method: "ALL" },
+    payment: { from: "", to: "", method: "ALL" },
+    operations: { from: "", to: "", route: "ALL", airline: "ALL", outcome: "ALL" },
+    health: { run_id: "ALL", status: "ALL", severity: "ALL" }
+  };
+
+  function toBig(val) {
+    if (val === null || val === undefined || val === "") return 0n;
+    return BigInt(String(val));
+  }
+
+  function formatUsdCents(centsVal) {
+    var c = typeof centsVal === "bigint" ? centsVal : toBig(centsVal);
+    var neg = c < 0n;
+    var abs = neg ? -c : c;
+    var dollars = abs / 100n;
+    var rem = abs % 100n;
+    var dStr = dollars.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    var rStr = rem.toString().padStart(2, "0");
+    return (neg ? "-$" : "$") + dStr + "." + rStr;
+  }
+
+  function formatPct(numVal, denVal) {
+    var n = typeof numVal === "bigint" ? numVal : toBig(numVal);
+    var d = typeof denVal === "bigint" ? denVal : toBig(denVal);
+    if (d === 0n) return "\u2014";
+    var neg = (n < 0n) !== (d < 0n);
+    var an = n < 0n ? -n : n;
+    var ad = d < 0n ? -d : d;
+    // Half-up rounding to 2 decimal places: (an * 10000 + ad / 2) / ad
+    var scaled = (an * 10000n + (ad / 2n)) / ad;
+    var whole = scaled / 100n;
+    var frac = (scaled % 100n).toString().padStart(2, "0");
+    return (neg ? "-" : "") + whole.toString() + "." + frac + "%";
+  }
+
+  function formatHours(secVal, countVal) {
+    var s = typeof secVal === "bigint" ? secVal : toBig(secVal);
+    var cnt = typeof countVal === "bigint" ? countVal : toBig(countVal);
+    if (cnt === 0n) return "\u2014";
+    var den = cnt * 3600n;
+    var scaled = (s * 100n + (den / 2n)) / den;
+    var whole = scaled / 100n;
+    var frac = (scaled % 100n).toString().padStart(2, "0");
+    return whole.toString() + "." + frac + " hrs";
+  }
+
+  function formatInt(val) {
+    var n = typeof val === "bigint" ? val : toBig(val);
+    var neg = n < 0n;
+    var abs = neg ? -n : n;
+    return (neg ? "-" : "") + abs.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  }
+
+  function el(tag, attrs, children) {
+    var node = document.createElement(tag);
+    if (attrs) {
+      Object.keys(attrs).forEach(function (k) {
+        var v = attrs[k];
+        if (v === null || v === undefined || v === false) return;
+        if (k === "className") node.className = v;
+        else if (k === "text") node.textContent = String(v);
+        else if (k.indexOf("on") === 0 && typeof v === "function") {
+          node.addEventListener(k.slice(2).toLowerCase(), v);
+        } else {
+          node.setAttribute(k, v === true ? "" : String(v));
+        }
+      });
+    }
+    if (children) {
+      (Array.isArray(children) ? children : [children]).forEach(function (c) {
+        if (c === null || c === undefined) return;
+        if (typeof c === "string" || typeof c === "number") {
+          node.appendChild(document.createTextNode(String(c)));
+        } else {
+          node.appendChild(c);
+        }
+      });
+    }
+    return node;
+  }
+
+  function svgEl(tag, attrs, children) {
+    var node = document.createElementNS(SVG_NS, tag);
+    if (attrs) {
+      Object.keys(attrs).forEach(function (k) {
+        var v = attrs[k];
+        if (v === null || v === undefined) return;
+        if (k === "text") node.textContent = String(v);
+        else if (k.indexOf("on") === 0 && typeof v === "function") {
+          node.addEventListener(k.slice(2).toLowerCase(), v);
+        } else {
+          node.setAttribute(k, String(v));
+        }
+      });
+    }
+    if (children) {
+      (Array.isArray(children) ? children : [children]).forEach(function (c) {
+        if (c) node.appendChild(c);
+      });
+    }
+    return node;
+  }
+
+  function clearNode(node) {
+    while (node.firstChild) node.removeChild(node.firstChild);
+  }
+
+  function expandCalendarDays(days) {
+    if (!days.length) return [];
+    var sorted = days.slice().sort();
+    var start = new Date(sorted[0] + "T00:00:00Z");
+    var end = new Date(sorted[sorted.length - 1] + "T00:00:00Z");
+    var out = [];
+    var guard = 0;
+    while (start <= end && guard < 120) {
+      out.push(start.toISOString().slice(0, 10));
+      start.setUTCDate(start.getUTCDate() + 1);
+      guard += 1;
+    }
+    return out;
+  }
+
+  function uniqSorted(arr) {
+    var seen = {};
+    arr.forEach(function (v) { if (v) seen[v] = true; });
+    return Object.keys(seen).sort();
+  }
+
+  function getSnap() {
+    if (!PAYLOAD || !PAYLOAD.snapshots) return null;
+    return PAYLOAD.snapshots[VIEWED_SNAP_KEY] || null;
+  }
+
+  function openDrill(title, contentNodes, triggerEl) {
+    LAST_TRIGGER_EL = triggerEl || document.activeElement;
+    var titleEl = document.getElementById("drill-title");
+    var bodyEl = document.getElementById("drill-body");
+    var backdrop = document.getElementById("drill-backdrop");
+    titleEl.textContent = title;
+    clearNode(bodyEl);
+    (Array.isArray(contentNodes) ? contentNodes : [contentNodes]).forEach(function (n) {
+      if (n) bodyEl.appendChild(n);
+    });
+    backdrop.hidden = false;
+    document.getElementById("drill-close-btn").focus();
+  }
+
+  function closeDrill() {
+    var backdrop = document.getElementById("drill-backdrop");
+    if (backdrop.hidden) return;
+    backdrop.hidden = true;
+    if (LAST_TRIGGER_EL && typeof LAST_TRIGGER_EL.focus === "function") {
+      LAST_TRIGGER_EL.focus();
+    }
+  }
+
+  function showUnavailable(reason) {
+    var banner = document.getElementById("unavailable-banner");
+    clearNode(banner);
+    banner.appendChild(el("strong", { text: "Snapshot unavailable. " }));
+    banner.appendChild(document.createTextNode(reason + " Regenerate with: "));
+    banner.appendChild(el("code", { text: "uv run travel-dwh report --dataset golden" }));
+    banner.hidden = false;
+    ["panel-overview", "panel-payments", "panel-operations", "panel-health"].forEach(function (id) {
+      var p = document.getElementById(id);
+      clearNode(p);
+      p.appendChild(el("div", { className: "empty-state", text: "Snapshot unavailable — KPI figures disabled until a valid payload is regenerated." }));
+    });
+  }
+
+  function initFiltersForSnap(snap, preserve) {
+    var cohortDates = uniqSorted(snap.mart_booking_cohort_daily.map(function (r) { return r.booking_date_utc; }));
+    var cashDates = uniqSorted(snap.mart_cashflow_daily.map(function (r) { return r.transaction_date_utc; }));
+    var payDates = uniqSorted(snap.mart_payment_daily.map(function (r) { return r.attempt_date_utc; }));
+    var fltDates = uniqSorted(snap.mart_flight_daily.map(function (r) { return r.flight_date_local; }));
+
+    function setRange(fObj, dates) {
+      var minD = dates.length ? dates[0] : "";
+      var maxD = dates.length ? dates[dates.length - 1] : "";
+      if (!preserve || !fObj.from || !fObj.to) {
+        fObj.from = minD;
+        fObj.to = maxD;
+        return true;
+      }
+      if (maxD && fObj.from > maxD || minD && fObj.to < minD) {
+        return false;
+      }
+      return true;
+    }
+
+    var ok1 = setRange(FILTERS.overview, cohortDates);
+    var ok2 = setRange(FILTERS.cashflow, cashDates);
+    var ok3 = setRange(FILTERS.payment, payDates);
+    var ok4 = setRange(FILTERS.operations, fltDates);
+
+    var overlapBanner = document.getElementById("overlap-banner");
+    if (preserve && !(ok1 && ok2 && ok3 && ok4)) {
+      overlapBanner.textContent = "Notice: Active date filter range does not overlap all panels in snapshot " + VIEWED_SNAP_KEY + ". Use Reset to view full coverage.";
+      overlapBanner.hidden = false;
+    } else {
+      overlapBanner.hidden = true;
+    }
+  }
+
+  function renderHeader() {
+    var snap = getSnap();
+    if (!snap) return;
+    document.getElementById("badge-mode").textContent = "mode: " + (PAYLOAD.mode || "\u2014");
+    document.getElementById("badge-flight-source").textContent = "flights: " + (PAYLOAD.flight_source || "\u2014");
+    document.getElementById("meta-dataset").textContent = PAYLOAD.dataset_id || "\u2014";
+    document.getElementById("meta-cutoff").textContent = snap.cutoff_utc || "\u2014";
+    document.getElementById("meta-viewed").textContent = (snap.release_id || "\u2014") + " (" + VIEWED_SNAP_KEY + ")";
+    document.getElementById("meta-active").textContent = PAYLOAD.active_release_id || "\u2014";
+    document.getElementById("meta-exported").textContent = PAYLOAD.exported_at_utc || "\u2014";
+    document.getElementById("meta-digest").textContent = (snap.business_digest || "\u2014").slice(0, 16) + "...";
+
+    var toggleWrap = document.getElementById("snapshot-toggle-wrap");
+    var hasAB = Boolean(PAYLOAD.snapshots && PAYLOAD.snapshots.A && PAYLOAD.snapshots.B);
+    toggleWrap.hidden = !hasAB;
+    if (hasAB) {
+      document.getElementById("btn-snap-A").setAttribute("aria-pressed", String(VIEWED_SNAP_KEY === "A"));
+      document.getElementById("btn-snap-B").setAttribute("aria-pressed", String(VIEWED_SNAP_KEY === "B"));
+    }
+
+    // Separate persistent incident overlay (NEVER hidden when toggling A/B!)
+    var inc = PAYLOAD.health && PAYLOAD.health.latest_c_incident;
+    var incBanner = document.getElementById("incident-banner");
+    if (inc) {
+      clearNode(incBanner);
+      incBanner.appendChild(el("strong", { text: "Latest Attempted Run Rejected (" + (inc.batch_id || "batch") + " · " + (inc.check_id || "GATE") + " " + (inc.reason_code || "FAILED") + "): " }));
+      incBanner.appendChild(document.createTextNode((inc.error_summary || "Validation gate blocked promotion.") + " Active validated release remains " + (inc.active_release_preserved || PAYLOAD.active_release_id || "\u2014") + ". "));
+      var openBtn = el("button", {
+        type: "button",
+        className: "btn btn-sm",
+        text: "Inspect in Pipeline Health",
+        onClick: function () { activateTab("health"); }
+      });
+      incBanner.appendChild(openBtn);
+      incBanner.hidden = false;
+    } else {
+      incBanner.hidden = true;
+    }
+
+    var sampBanner = document.getElementById("sample-banner");
+    if (snap.sampled_drill) {
+      sampBanner.textContent = "Bounded large-volume snapshot: all KPI tiles reflect complete SQL marts; transaction drill drawers display the first " + snap.drill_sample_limit + " stable primary-key examples out of " + formatInt(snap.total_booking_population) + " bookings.";
+      sampBanner.hidden = false;
+    } else {
+      sampBanner.hidden = true;
+    }
+  }
+
+  function makeKpiCard(cfg) {
+    var valCls = "kpi-value" + (cfg.tone === "pos" ? " val-pos" : (cfg.tone === "neg" ? " val-neg" : ""));
+    var details = el("details", { className: "kpi-meta" }, [
+      el("summary", { text: cfg.source + " · Formula & SQL" }),
+      el("div", { text: "Formula: " + cfg.formula }),
+      cfg.sql ? el("pre", { className: "sql-box", text: cfg.sql }) : null
+    ]);
+    return el("article", { className: "card kpi-card", "data-kpi": cfg.code }, [
+      el("div", { className: "kpi-label" }, [
+        el("span", { text: cfg.title }),
+        el("span", { className: "kpi-code", text: cfg.code })
+      ]),
+      el("div", { className: valCls, text: cfg.value }),
+      el("div", { className: "kpi-sub", text: cfg.sub || "" }),
+      details
+    ]);
+  }
+
+  function makeTable(headers, rows, numericCols) {
+    var numSet = {};
+    (numericCols || []).forEach(function (i) { numSet[i] = true; });
+    var thead = el("thead", null, el("tr", null, headers.map(function (h, i) {
+      return el("th", { className: numSet[i] ? "num" : "", text: h });
+    })));
+    var tbody = el("tbody", null, rows.map(function (r) {
+      return el("tr", null, r.map(function (cell, i) {
+        var td = el("td", { className: numSet[i] ? "num" : "" });
+        if (cell && typeof cell === "object" && cell.nodeType) td.appendChild(cell);
+        else td.textContent = cell === null || cell === undefined ? "\u2014" : String(cell);
+        return td;
+      }));
+    }));
+    return el("div", { className: "table-scroll" }, el("table", null, [thead, tbody]));
+  }
+
+  function makeHorizontalBarSvg(items, labelFn, valueFn, formatFn, onSelect, ariaLabel) {
+    var rowH = 30;
+    var padTop = 10;
+    var leftW = 135;
+    var rightW = 95;
+    var barMaxW = 340;
+    var totalW = leftW + barMaxW + rightW;
+    var totalH = Math.max(60, padTop + items.length * rowH + 10);
+    var maxV = 1n;
+    items.forEach(function (it) {
+      var v = valueFn(it);
+      if (v > maxV) maxV = v;
+    });
+    var svg = svgEl("svg", {
+      class: "chart-svg",
+      viewBox: "0 0 " + totalW + " " + totalH,
+      role: "img",
+      "aria-label": ariaLabel
+    });
+    items.forEach(function (it, idx) {
+      var y = padTop + idx * rowH;
+      var v = valueFn(it);
+      var w = Number((v * BigInt(barMaxW)) / maxV);
+      if (v > 0n && w < 4) w = 4;
+      var g = svgEl("g", { style: onSelect ? "cursor:pointer;" : "" });
+      if (onSelect) {
+        g.addEventListener("click", function () { onSelect(it); });
+      }
+      g.appendChild(svgEl("text", { x: leftW - 8, y: y + 17, "text-anchor": "end", fill: "#0f243d", "font-size": "12", "font-weight": "600", text: labelFn(it) }));
+      g.appendChild(svgEl("rect", { x: leftW, y: y + 4, width: barMaxW, height: 18, rx: 3, fill: "#eef3f9" }));
+      g.appendChild(svgEl("rect", { x: leftW, y: y + 4, width: w, height: 18, rx: 3, fill: "#0d7a6f" }));
+      g.appendChild(svgEl("text", { x: leftW + barMaxW + 8, y: y + 17, fill: "#0f243d", "font-size": "12", "font-weight": "700", text: formatFn(it) }));
+      svg.appendChild(g);
+    });
+    return svg;
+  }
+
+  function makeSignedCashSvg(rows, onSelect) {
+    var width = 620;
+    var height = 220;
+    var padL = 68;
+    var padR = 20;
+    var padT = 22;
+    var padB = 46;
+    var plotW = width - padL - padR;
+    var plotH = height - padT - padB;
+
+    var maxAbs = 100n;
+    rows.forEach(function (r) {
+      var v = toBig(r.net_flow_cents);
+      var av = v < 0n ? -v : v;
+      if (av > maxAbs) maxAbs = av;
+    });
+    var zeroY = padT + plotH / 2;
+
+    var svg = svgEl("svg", {
+      class: "chart-svg",
+      viewBox: "0 0 " + width + " " + height,
+      role: "img",
+      "aria-label": "K03 Daily Signed Net Cash Flow bar chart with explicit zero baseline"
+    });
+    // Zero line
+    svg.appendChild(svgEl("line", { x1: padL, y1: zeroY, x2: width - padR, y2: zeroY, stroke: "#0f243d", "stroke-width": "1.5" }));
+    svg.appendChild(svgEl("text", { x: padL - 6, y: zeroY + 4, "text-anchor": "end", fill: "#475569", "font-size": "11", text: "$0" }));
+    svg.appendChild(svgEl("text", { x: padL - 6, y: padT + 8, "text-anchor": "end", fill: "#0d7a6f", "font-size": "10", text: "+" + formatUsdCents(maxAbs) }));
+    svg.appendChild(svgEl("text", { x: padL - 6, y: padT + plotH, "text-anchor": "end", fill: "#b91c1c", "font-size": "10", text: "-" + formatUsdCents(maxAbs) }));
+
+    var step = plotW / Math.max(1, rows.length);
+    var barW = Math.max(8, Math.min(44, step * 0.65));
+
+    rows.forEach(function (r, idx) {
+      var v = toBig(r.net_flow_cents);
+      var av = v < 0n ? -v : v;
+      var barH = Number((av * BigInt(Math.floor(plotH / 2 - 4))) / maxAbs);
+      if (av > 0n && barH < 3) barH = 3;
+      var x = padL + idx * step + (step - barW) / 2;
+      var y = v >= 0n ? zeroY - barH : zeroY;
+      var fill = v >= 0n ? "#0d7a6f" : "#b91c1c";
+
+      var g = svgEl("g", { style: "cursor:pointer;" });
+      g.addEventListener("click", function () { onSelect(r); });
+      g.appendChild(svgEl("rect", { x: x, y: y, width: barW, height: barH, rx: 2, fill: fill }));
+      if (rows.length <= 16 || idx % Math.ceil(rows.length / 10) === 0) {
+        g.appendChild(svgEl("text", { x: x + barW / 2, y: height - 18, "text-anchor": "middle", fill: "#475569", "font-size": "10", text: r.transaction_date_utc.slice(5) }));
+      }
+      if (r.transaction_date_utc === "2025-01-10" && v < 0n) {
+        g.appendChild(svgEl("text", { x: x + barW / 2, y: y + barH + 13, "text-anchor": "middle", fill: "#b91c1c", "font-size": "10", "font-weight": "700", text: formatUsdCents(v) }));
+      }
+      svg.appendChild(g);
+    });
+    return svg;
+  }
+
+  function makeCohortSeriesSvg(seriesRows, onSelectDay) {
+    var width = 620;
+    var height = 210;
+    var padL = 68;
+    var padR = 20;
+    var padT = 20;
+    var padB = 42;
+    var plotW = width - padL - padR;
+    var plotH = height - padT - padB;
+    var maxV = 100n;
+    seriesRows.forEach(function (r) {
+      if (r.paid_cents > maxV) maxV = r.paid_cents;
+      if (r.net_cents > maxV) maxV = r.net_cents;
+    });
+    var svg = svgEl("svg", {
+      class: "chart-svg",
+      viewBox: "0 0 " + width + " " + height,
+      role: "img",
+      "aria-label": "Daily booking cohort Paid vs Net Collected chart"
+    });
+    svg.appendChild(svgEl("line", { x1: padL, y1: padT + plotH, x2: width - padR, y2: padT + plotH, stroke: "#94a3b8", "stroke-width": "1" }));
+    svg.appendChild(svgEl("text", { x: padL - 6, y: padT + 8, "text-anchor": "end", fill: "#475569", "font-size": "10", text: formatUsdCents(maxV) }));
+    svg.appendChild(svgEl("text", { x: padL - 6, y: padT + plotH, "text-anchor": "end", fill: "#475569", "font-size": "10", text: "$0" }));
+
+    var step = plotW / Math.max(1, seriesRows.length);
+    var paidPts = [];
+    var netPts = [];
+    seriesRows.forEach(function (r, idx) {
+      var cx = padL + idx * step + step / 2;
+      var py = padT + plotH - Number((r.paid_cents * BigInt(plotH)) / maxV);
+      var ny = padT + plotH - Number((r.net_cents * BigInt(plotH)) / maxV);
+      paidPts.push(cx.toFixed(1) + "," + py.toFixed(1));
+      netPts.push(cx.toFixed(1) + "," + ny.toFixed(1));
+    });
+    if (paidPts.length > 1) {
+      svg.appendChild(svgEl("polyline", { points: paidPts.join(" "), fill: "none", stroke: "#1d4ed8", "stroke-width": "2.5" }));
+      svg.appendChild(svgEl("polyline", { points: netPts.join(" "), fill: "none", stroke: "#0d7a6f", "stroke-width": "2.5", "stroke-dasharray": "5 3" }));
+    }
+    seriesRows.forEach(function (r, idx) {
+      var cx = padL + idx * step + step / 2;
+      var py = padT + plotH - Number((r.paid_cents * BigInt(plotH)) / maxV);
+      var ny = padT + plotH - Number((r.net_cents * BigInt(plotH)) / maxV);
+      var g = svgEl("g", { style: "cursor:pointer;" });
+      g.addEventListener("click", function () { onSelectDay(r.day); });
+      g.appendChild(svgEl("circle", { cx: cx, cy: py, r: 4.5, fill: "#1d4ed8" }));
+      g.appendChild(svgEl("circle", { cx: cx, cy: ny, r: 4.5, fill: "#0d7a6f" }));
+      if (seriesRows.length <= 14 || idx % Math.ceil(seriesRows.length / 8) === 0) {
+        g.appendChild(svgEl("text", { x: cx, y: height - 16, "text-anchor": "middle", fill: "#475569", "font-size": "10", text: r.day.slice(5) }));
+      }
+      svg.appendChild(g);
+    });
+    return svg;
+  }
+
+  function openBookingDrill(snap, title, bookingIds, triggerEl, filterWindow) {
+    var idSet = {};
+    bookingIds.forEach(function (id) { idSet[id] = true; });
+    var bookings = (snap.drill_bookings || []).filter(function (b) { return idSet[b.booking_id]; });
+    var payments = (snap.drill_payments || []).filter(function (p) { return idSet[p.booking_id]; });
+    var payIds = {};
+    payments.forEach(function (p) { payIds[p.payment_id] = true; });
+    var refunds = (snap.drill_refunds || []).filter(function (r) { return payIds[r.payment_id]; });
+    var events = (snap.drill_events || []).filter(function (e) { return idSet[e.booking_id]; });
+
+    var nodes = [];
+    if (!bookings.length) {
+      nodes.push(el("div", { className: "empty-state", text: snap.sampled_drill ? "Selected booking is outside the bounded 20-row embedded sample. Inspect full detail via CLI / DuckDB." : "No matching booking rows." }));
+      openDrill(title, nodes, triggerEl);
+      return;
+    }
+
+    nodes.push(el("h3", { text: "Bookings (" + bookings.length + ")" }));
+    nodes.push(makeTable(
+      ["Booking", "Customer (Tier)", "Route", "Booked (UTC)", "Receipt (UTC)", "Paid", "Refund", "Net", "Status"],
+      bookings.map(function (b) {
+        return [
+          el("span", { className: "mono", text: b.booking_id }),
+          b.customer_id + " (" + b.tier_at_booking + ")",
+          b.origin + "\u2192" + b.destination + " (" + b.airline_code + ")",
+          b.booked_at_utc,
+          b.received_at_utc || "\u2014",
+          formatUsdCents(b.paid_cents),
+          formatUsdCents(b.refund_cents),
+          formatUsdCents(b.net_cents),
+          b.last_event_type
+        ];
+      }),
+      [5, 6, 7]
+    ));
+
+    nodes.push(el("h3", { text: "Payment Attempts (" + payments.length + ")" }));
+    nodes.push(makeTable(
+      ["Payment", "Booking", "Method", "Status", "Attempted (UTC)", "Receipt (UTC)", "Requested", "Captured", "Scope"],
+      payments.map(function (p) {
+        var outFlag = filterWindow && (p.attempt_date_utc < filterWindow.from || p.attempt_date_utc > filterWindow.to);
+        return [
+          el("span", { className: "mono", text: p.payment_id }),
+          el("span", { className: "mono", text: p.booking_id }),
+          p.method,
+          el("span", { className: "badge " + (p.status === "SUCCEEDED" ? "badge-pass" : "badge-fail"), text: p.status }),
+          p.attempted_at_utc,
+          p.received_at_utc || "\u2014",
+          formatUsdCents(p.requested_cents),
+          formatUsdCents(p.captured_cents),
+          outFlag ? el("span", { className: "badge badge-warn", text: "outside-filter" }) : "in-window"
+        ];
+      }),
+      [6, 7]
+    ));
+
+    nodes.push(el("h3", { text: "Refund Requests (" + refunds.length + ")" }));
+    nodes.push(makeTable(
+      ["Refund", "Payment", "Status", "Requested (UTC)", "Resolved (UTC)", "Receipt (UTC)", "Requested", "Effective", "Scope"],
+      refunds.map(function (r) {
+        var outFlag = filterWindow && (r.resolution_date_utc < filterWindow.from || r.resolution_date_utc > filterWindow.to);
+        return [
+          el("span", { className: "mono", text: r.refund_id }),
+          el("span", { className: "mono", text: r.payment_id }),
+          el("span", { className: "badge " + (r.status === "SUCCEEDED" ? "badge-pass" : "badge-muted"), text: r.status }),
+          r.requested_at_utc,
+          r.resolved_at_utc,
+          r.received_at_utc || "\u2014",
+          formatUsdCents(r.amount_cents),
+          formatUsdCents(r.effective_refund_cents),
+          outFlag ? el("span", { className: "badge badge-warn", text: "outside-filter" }) : "in-window"
+        ];
+      }),
+      [6, 7]
+    ));
+
+    if (events.length) {
+      nodes.push(el("h3", { text: "Booking Status Timeline (" + events.length + ")" }));
+      nodes.push(makeTable(
+        ["Event", "Booking", "Seq", "Type", "Occurred (UTC)"],
+        events.map(function (e) {
+          return [el("span", { className: "mono", text: e.event_id }), e.booking_id, e.sequence_no, e.event_type, e.occurred_at_utc];
+        }),
+        [2]
+      ));
+    }
+
+    openDrill(title, nodes, triggerEl);
+  }
+
+  function renderOverview() {
+    var panel = document.getElementById("panel-overview");
+    clearNode(panel);
+    var snap = getSnap();
+    if (!snap) return;
+
+    var f = FILTERS.overview;
+    var allRoutes = uniqSorted(snap.mart_booking_cohort_daily.map(function (r) { return r.origin + "\u2192" + r.destination; }));
+    var allAirlines = uniqSorted(snap.mart_booking_cohort_daily.map(function (r) { return r.airline_code; }));
+
+    panel.appendChild(el("h2", { className: "lead-question", text: "Overview \u00b7 Why did net collected change?" }));
+
+    var filterBar = el("div", { className: "filter-bar" }, [
+      el("div", { className: "filter-group" }, [
+        el("label", { for: "ov-from", text: "Booking UTC From" }),
+        el("input", { id: "ov-from", type: "date", value: f.from, onChange: function (e) { f.from = e.target.value; renderOverview(); } })
+      ]),
+      el("div", { className: "filter-group" }, [
+        el("label", { for: "ov-to", text: "Booking UTC To" }),
+        el("input", { id: "ov-to", type: "date", value: f.to, onChange: function (e) { f.to = e.target.value; renderOverview(); } })
+      ]),
+      el("div", { className: "filter-group" }, [
+        el("label", { for: "ov-route", text: "Directed Route" }),
+        el("select", { id: "ov-route", onChange: function (e) { f.route = e.target.value; renderOverview(); } }, [
+          el("option", { value: "ALL", text: "All routes", selected: f.route === "ALL" })
+        ].concat(allRoutes.map(function (rt) {
+          return el("option", { value: rt, text: rt, selected: f.route === rt });
+        })))
+      ]),
+      el("div", { className: "filter-group" }, [
+        el("label", { for: "ov-airline", text: "Carrier" }),
+        el("select", { id: "ov-airline", onChange: function (e) { f.airline = e.target.value; renderOverview(); } }, [
+          el("option", { value: "ALL", text: "All carriers", selected: f.airline === "ALL" })
+        ].concat(allAirlines.map(function (al) {
+          return el("option", { value: al, text: al, selected: f.airline === al });
+        })))
+      ]),
+      el("button", {
+        type: "button",
+        className: "btn",
+        id: "btn-reset-overview",
+        text: "Reset",
+        onClick: function () {
+          f.route = "ALL";
+          f.airline = "ALL";
+          initFiltersForSnap(snap, false);
+          renderOverview();
+        }
+      })
+    ]);
+    panel.appendChild(filterBar);
+
+    var filtered = snap.mart_booking_cohort_daily.filter(function (r) {
+      if (f.from && r.booking_date_utc < f.from) return false;
+      if (f.to && r.booking_date_utc > f.to) return false;
+      if (f.route !== "ALL" && (r.origin + "\u2192" + r.destination) !== f.route) return false;
+      if (f.airline !== "ALL" && r.airline_code !== f.airline) return false;
+      return true;
+    });
+
+    if (!filtered.length) {
+      panel.appendChild(el("div", { className: "empty-state", id: "ov-empty" }, [
+        el("p", { text: "No records for these filters." }),
+        el("button", {
+          type: "button",
+          className: "btn btn-primary",
+          text: "Reset Filters",
+          onClick: function () {
+            f.route = "ALL";
+            f.airline = "ALL";
+            initFiltersForSnap(snap, false);
+            renderOverview();
+          }
+        })
+      ]));
+      return;
+    }
+
+    var bookingCount = 0n, paidCount = 0n, paidCents = 0n, refundCents = 0n, netCents = 0n, refPaidCount = 0n;
+    filtered.forEach(function (r) {
+      bookingCount += toBig(r.booking_count);
+      paidCount += toBig(r.paid_count);
+      paidCents += toBig(r.paid_cents);
+      refundCents += toBig(r.refund_cents);
+      netCents += toBig(r.net_cents);
+      refPaidCount += toBig(r.refunded_paid_count);
+    });
+
+    // K11 Repeat Customer Rate recomputed from filtered mart_refund_impact (or exact precomputed when bounded)!
+    var k11Num = 0n, k11Den = 0n, k11Supported = true;
+    var impactRows = snap.mart_refund_impact || [];
+    if (snap.k11_exact_all_period && snap.k11_truncated) {
+      var isFull = f.route === "ALL" && f.airline === "ALL" &&
+        (!f.from || f.from === snap.calendar_bounds.booking_min) &&
+        (!f.to || f.to === snap.calendar_bounds.booking_max);
+      if (isFull) {
+        k11Num = toBig(snap.k11_exact_all_period.repeat_customers);
+        k11Den = toBig(snap.k11_exact_all_period.paying_customers);
+      } else {
+        k11Supported = false;
+      }
+    } else {
+      var custCounts = {};
+      impactRows.forEach(function (r) {
+        if (f.from && r.booking_date_utc < f.from) return;
+        if (f.to && r.booking_date_utc > f.to) return;
+        if (f.route !== "ALL" && (r.origin + "\u2192" + r.destination) !== f.route) return;
+        if (f.airline !== "ALL" && r.airline_code !== f.airline) return;
+        custCounts[r.customer_id] = (custCounts[r.customer_id] || 0) + 1;
+      });
+      Object.keys(custCounts).forEach(function (cid) {
+        k11Den += 1n;
+        if (custCounts[cid] >= 2) k11Num += 1n;
+      });
+    }
+
+    var sqls = PAYLOAD.sql_excerpts || {};
+    var kpiGrid = el("div", { className: "kpi-grid" }, [
+      makeKpiCard({
+        code: "K01", title: "Paid Booking Value", value: formatUsdCents(paidCents),
+        sub: formatInt(paidCount) + " paid bookings", source: "mart_booking_cohort_daily",
+        formula: "SUM(paid_cents) over booking UTC cohort", sql: sqls.mart_booking_cohort_daily, tone: "pos"
+      }),
+      makeKpiCard({
+        code: "K01-K02", title: "Cohort Refunds", value: formatUsdCents(refundCents),
+        sub: formatInt(refPaidCount) + " refunded paid bookings", source: "mart_booking_cohort_daily",
+        formula: "SUM(refund_cents) resolved through cutoff", sql: sqls.int_booking_economics
+      }),
+      makeKpiCard({
+        code: "K02", title: "Net Collected by Cohort", value: formatUsdCents(netCents),
+        sub: "Cohort sales minus cumulative refunds", source: "mart_booking_cohort_daily",
+        formula: "SUM(paid_cents) - SUM(refund_cents)", sql: sqls.mart_booking_cohort_daily, tone: netCents < 0n ? "neg" : "pos"
+      }),
+      makeKpiCard({
+        code: "K05", title: "Booking Conversion", value: formatPct(paidCount, bookingCount),
+        sub: formatInt(paidCount) + " / " + formatInt(bookingCount) + " created", source: "mart_booking_cohort_daily",
+        formula: "SUM(paid_count) / SUM(booking_count)"
+      }),
+      makeKpiCard({
+        code: "K06", title: "Refund Incidence (Cohort)", value: formatPct(refPaidCount, paidCount),
+        sub: formatInt(refPaidCount) + " / " + formatInt(paidCount) + " ever-paid", source: "mart_booking_cohort_daily",
+        formula: "SUM(refunded_paid_count) / SUM(paid_count)"
+      }),
+      makeKpiCard({
+        code: "K07", title: "Refund Amount Ratio", value: formatPct(refundCents, paidCents),
+        sub: formatUsdCents(refundCents) + " / " + formatUsdCents(paidCents), source: "mart_booking_cohort_daily",
+        formula: "SUM(refund_cents) / SUM(paid_cents)"
+      }),
+      makeKpiCard({
+        code: "K11", title: "Repeat Customer Rate",
+        value: k11Supported ? formatPct(k11Num, k11Den) : "CLI required",
+        sub: k11Supported ? (formatInt(k11Num) + " / " + formatInt(k11Den) + " paying customers") : "Recompute filtered distinct customers via CLI",
+        source: "mart_refund_impact", formula: "COUNT(customers >= 2 paid bookings) / COUNT(paying customers)"
+      })
+    ]);
+    panel.appendChild(kpiGrid);
+
+    // Daily cohort series (zero-filled across selected span)
+    var dayMap = {};
+    filtered.forEach(function (r) {
+      var cur = dayMap[r.booking_date_utc] || { booking_count: 0n, paid_count: 0n, paid_cents: 0n, refund_cents: 0n, net_cents: 0n };
+      cur.booking_count += toBig(r.booking_count);
+      cur.paid_count += toBig(r.paid_count);
+      cur.paid_cents += toBig(r.paid_cents);
+      cur.refund_cents += toBig(r.refund_cents);
+      cur.net_cents += toBig(r.net_cents);
+      dayMap[r.booking_date_utc] = cur;
+    });
+    var calDays = expandCalendarDays(Object.keys(dayMap));
+    var seriesRows = calDays.map(function (d) {
+      var m = dayMap[d] || { booking_count: 0n, paid_count: 0n, paid_cents: 0n, refund_cents: 0n, net_cents: 0n };
+      return { day: d, booking_count: m.booking_count, paid_count: m.paid_count, paid_cents: m.paid_cents, refund_cents: m.refund_cents, net_cents: m.net_cents };
+    });
+
+    // K12 Top Routes
+    var routeTotals = {};
+    filtered.forEach(function (r) {
+      var key = r.origin + "\u2192" + r.destination;
+      var cur = routeTotals[key] || { key: key, origin: r.origin, destination: r.destination, paid_cents: 0n, net_cents: 0n, booking_count: 0n };
+      cur.paid_cents += toBig(r.paid_cents);
+      cur.net_cents += toBig(r.net_cents);
+      cur.booking_count += toBig(r.booking_count);
+      routeTotals[key] = cur;
+    });
+    var topRoutes = Object.keys(routeTotals).map(function (k) { return routeTotals[k]; }).sort(function (a, b) {
+      if (a.paid_cents !== b.paid_cents) return b.paid_cents > a.paid_cents ? 1 : -1;
+      if (a.origin !== b.origin) return a.origin < b.origin ? -1 : 1;
+      return a.destination < b.destination ? -1 : 1;
+    }).slice(0, 10);
+
+    function drillForDay(dayStr, trig) {
+      var bIds = (snap.drill_bookings || []).filter(function (b) {
+        if (b.booking_date_utc !== dayStr) return false;
+        if (f.route !== "ALL" && (b.origin + "\u2192" + b.destination) !== f.route) return false;
+        if (f.airline !== "ALL" && b.airline_code !== f.airline) return false;
+        return true;
+      }).map(function (b) { return b.booking_id; });
+      openBookingDrill(snap, "Cohort Day Drill \u00b7 " + dayStr + " (" + VIEWED_SNAP_KEY + ")", bIds, trig, null);
+    }
+
+    var twoCol = el("div", { className: "two-col" }, [
+      el("div", { className: "card" }, [
+        el("h3", { text: "Daily Booking Cohort (Paid vs Net)" }),
+        el("p", { className: "section-note", text: "Solid blue = Paid (K01), dashed teal = Net (K02). Click a day point or table button to drill to bookings & receipts." }),
+        el("div", { className: "chart-wrap" }, makeCohortSeriesSvg(seriesRows, function (d) { drillForDay(d, null); })),
+        makeTable(
+          ["Booking UTC", "Created", "Paid", "Paid Value", "Refunds", "Net", "Drill"],
+          seriesRows.map(function (r) {
+            return [
+              r.day, formatInt(r.booking_count), formatInt(r.paid_count),
+              formatUsdCents(r.paid_cents), formatUsdCents(r.refund_cents), formatUsdCents(r.net_cents),
+              el("button", { type: "button", className: "btn btn-sm", text: "Inspect", onClick: function (ev) { drillForDay(r.day, ev.currentTarget); } })
+            ];
+          }),
+          [1, 2, 3, 4, 5]
+        )
+      ]),
+      el("div", { className: "card" }, [
+        el("h3", { text: "K12 Top Directed Routes (" + topRoutes.length + " shown)" }),
+        el("p", { className: "section-note", text: "Ranked by K01 Paid Booking Value descending (tie: origin, destination). Click a bar to filter." }),
+        el("div", { className: "chart-wrap" }, makeHorizontalBarSvg(
+          topRoutes,
+          function (r) { return r.key; },
+          function (r) { return r.paid_cents; },
+          function (r) { return formatUsdCents(r.paid_cents); },
+          function (r) { f.route = (f.route === r.key ? "ALL" : r.key); renderOverview(); },
+          "K12 Top Directed Routes horizontal bar chart"
+        )),
+        makeTable(
+          ["Directed Route", "Created", "K01 Paid", "K02 Net", "Filter"],
+          topRoutes.map(function (r) {
+            return [
+              r.key, formatInt(r.booking_count), formatUsdCents(r.paid_cents), formatUsdCents(r.net_cents),
+              el("button", {
+                type: "button",
+                className: "btn btn-sm",
+                text: f.route === r.key ? "Clear" : "Filter",
+                onClick: function () { f.route = (f.route === r.key ? "ALL" : r.key); renderOverview(); }
+              })
+            ];
+          }),
+          [1, 2, 3]
+        )
+      ])
+    ]);
+    panel.appendChild(twoCol);
+
+    // A -> B comparison table when both A and B exist (golden story!)
+    if (PAYLOAD.ab_comparison && PAYLOAD.ab_comparison.booking_deltas) {
+      var cmp = PAYLOAD.ab_comparison;
+      var card = el("div", { className: "card section-card" }, [
+        el("h3", { text: "A \u2192 B Snapshot Change Table (Why Net Fell by " + formatUsdCents(cmp.net_delta_cents) + ")" }),
+        el("p", { className: "section-note", text: "B receives late refund R3 (resolved 2025-01-10, received 2025-01-13) and P2 replay (0 new payment attempts). B1 net drops from $80.00 to $70.00; Jan 1 cohort drops from $280.00 to $270.00." }),
+        makeTable(
+          ["Booking", "Booking UTC", "Customer (Tier)", "A Net", "B Net", "Delta (B - A)", "Drill"],
+          cmp.booking_deltas.map(function (d) {
+            return [
+              el("span", { className: "mono", text: d.booking_id }),
+              d.booking_date_utc,
+              d.customer_id + " (" + d.tier_at_booking + ")",
+              formatUsdCents(d.a_net_cents),
+              formatUsdCents(d.b_net_cents),
+              el("span", { className: d.delta_cents < 0 ? "badge badge-fail" : "badge badge-muted", text: formatUsdCents(d.delta_cents) }),
+              el("button", {
+                type: "button",
+                className: "btn btn-sm",
+                text: "Trace " + d.booking_id,
+                onClick: function (ev) { openBookingDrill(snap, "Booking Trace \u00b7 " + d.booking_id + " (" + VIEWED_SNAP_KEY + ")", [d.booking_id], ev.currentTarget, null); }
+              })
+            ];
+          }),
+          [3, 4, 5]
+        )
+      ]);
+      panel.appendChild(card);
+    }
+  }
+
+  function renderPayments() {
+    var panel = document.getElementById("panel-payments");
+    clearNode(panel);
+    var snap = getSnap();
+    if (!snap) return;
+
+    var fc = FILTERS.cashflow;
+    var fp = FILTERS.payment;
+    var allMethods = uniqSorted(
+      snap.mart_cashflow_daily.map(function (r) { return r.method; })
+        .concat(snap.mart_payment_daily.map(function (r) { return r.method; }))
+    );
+
+    panel.appendChild(el("h2", { className: "lead-question", text: "Payments & Refunds \u00b7 Why is a day negative?" }));
+
+    // Fan-out warning box (P2 bad LEFT JOIN $600 vs correct $500)
+    if (snap.fanout_demo) {
+      var fo = snap.fanout_demo;
+      panel.appendChild(el("div", { className: "fanout-box" }, [
+        el("strong", { text: "Why separate pre-aggregation matters (Fan-Out Audit): " }),
+        document.createTextNode(
+          "A naive booking \u2192 payment LEFT JOIN refund multiplies P2 ($100.00) across R1 and R3, inflating total capture to " +
+          formatUsdCents(fo.bad_left_join_capture_cents) + " (+" + formatUsdCents(fo.inflation_cents) + " error). " +
+          "Pre-aggregating captures and refunds independently by booking_id yields the exact " +
+          formatUsdCents(fo.correct_capture_cents) + " capture and " + formatUsdCents(fo.correct_net_cents) + " net."
+        ),
+        PAYLOAD.sql_excerpts && PAYLOAD.sql_excerpts.fanout_demo ? el("details", { className: "kpi-meta" }, [
+          el("summary", { text: "Inspect isolated warehouse/analyses/fanout_demo.sql (never used in production KPIs)" }),
+          el("pre", { className: "sql-box", text: PAYLOAD.sql_excerpts.fanout_demo })
+        ]) : null
+      ]));
+    }
+
+    // Separate Cashflow Movement filters
+    panel.appendChild(el("div", { className: "filter-bar" }, [
+      el("div", { className: "filter-group" }, [
+        el("label", { for: "cf-from", text: "Movement UTC From (Cashflow)" }),
+        el("input", { id: "cf-from", type: "date", value: fc.from, onChange: function (e) { fc.from = e.target.value; renderPayments(); } })
+      ]),
+      el("div", { className: "filter-group" }, [
+        el("label", { for: "cf-to", text: "Movement UTC To (Cashflow)" }),
+        el("input", { id: "cf-to", type: "date", value: fc.to, onChange: function (e) { fc.to = e.target.value; renderPayments(); } })
+      ]),
+      el("div", { className: "filter-group" }, [
+        el("label", { for: "cf-method", text: "Inherited Method (Cashflow)" }),
+        el("select", { id: "cf-method", onChange: function (e) { fc.method = e.target.value; renderPayments(); } }, [
+          el("option", { value: "ALL", text: "All methods", selected: fc.method === "ALL" })
+        ].concat(allMethods.map(function (m) {
+          return el("option", { value: m, text: m, selected: fc.method === m });
+        })))
+      ]),
+      el("button", {
+        type: "button",
+        className: "btn",
+        id: "btn-reset-cashflow",
+        text: "Reset Cashflow",
+        onClick: function () { fc.method = "ALL"; initFiltersForSnap(snap, false); renderPayments(); }
+      })
+    ]));
+
+    var cfRows = snap.mart_cashflow_daily.filter(function (r) {
+      if (fc.from && r.transaction_date_utc < fc.from) return false;
+      if (fc.to && r.transaction_date_utc > fc.to) return false;
+      if (fc.method !== "ALL" && r.method !== fc.method) return false;
+      return true;
+    });
+
+    var capCents = 0n, refCents = 0n, netFlow = 0n, succRefCnt = 0n, resSec = 0n;
+    cfRows.forEach(function (r) {
+      capCents += toBig(r.capture_cents);
+      refCents += toBig(r.refund_cents);
+      netFlow += toBig(r.net_flow_cents);
+      succRefCnt += toBig(r.successful_refund_count);
+      resSec += toBig(r.resolution_seconds);
+    });
+
+    // Separate Payment Attempt filters
+    var payRows = snap.mart_payment_daily.filter(function (r) {
+      if (fp.from && r.attempt_date_utc < fp.from) return false;
+      if (fp.to && r.attempt_date_utc > fp.to) return false;
+      if (fp.method !== "ALL" && r.method !== fp.method) return false;
+      return true;
+    });
+    var attCnt = 0n, sucCnt = 0n, failCnt = 0n, attCap = 0n;
+    payRows.forEach(function (r) {
+      attCnt += toBig(r.attempt_count);
+      sucCnt += toBig(r.success_count);
+      failCnt += toBig(r.failed_count);
+      attCap += toBig(r.captured_cents);
+    });
+
+    var sqls = PAYLOAD.sql_excerpts || {};
+    panel.appendChild(el("div", { className: "kpi-grid" }, [
+      makeKpiCard({ code: "K03-IN", title: "Movement Captures", value: formatUsdCents(capCents), sub: "UTC attempt date inflows", source: "mart_cashflow_daily", formula: "SUM(capture_cents)", tone: "pos" }),
+      makeKpiCard({ code: "K03-OUT", title: "Movement Refunds", value: formatUsdCents(-refCents), sub: formatInt(succRefCnt) + " resolved successful refunds", source: "mart_cashflow_daily", formula: "-SUM(refund_cents)", tone: refCents > 0n ? "neg" : "" }),
+      makeKpiCard({ code: "K03", title: "Net Cash Flow", value: formatUsdCents(netFlow), sub: "Movement window (not booking cohort)", source: "mart_cashflow_daily", formula: "SUM(capture_cents) - SUM(refund_cents)", sql: sqls.mart_cashflow_daily, tone: netFlow < 0n ? "neg" : "pos" }),
+      makeKpiCard({ code: "K08", title: "Avg Refund Resolution", value: formatHours(resSec, succRefCnt), sub: formatInt(resSec) + " s / " + formatInt(succRefCnt) + " requests", source: "mart_cashflow_daily", formula: "SUM(resolution_seconds) / (3600 * SUM(successful_refund_count))" }),
+      makeKpiCard({ code: "K04", title: "Payment Success Rate", value: formatPct(sucCnt, attCnt), sub: formatInt(sucCnt) + " / " + formatInt(attCnt) + " (" + formatInt(failCnt) + " failed)", source: "mart_payment_daily", formula: "SUM(success_count) / SUM(attempt_count)", sql: sqls.mart_payment_daily })
+    ]));
+
+    function drillCashDay(row, trig) {
+      var moves = (snap.drill_movements || []).filter(function (m) {
+        if (m.transaction_date_utc !== row.transaction_date_utc) return false;
+        if (row.method && row.method !== "ALL" && m.method !== row.method) return false;
+        if (fc.method !== "ALL" && m.method !== fc.method) return false;
+        return true;
+      });
+      var bIds = uniqSorted(moves.map(function (m) { return m.booking_id; }));
+      var nodes = [
+        el("h3", { text: "Signed Cash Movements on " + row.transaction_date_utc + (row.method ? " (" + row.method + ")" : "") }),
+        makeTable(
+          ["Kind", "Movement ID", "Booking", "Method", "Event Time (UTC)", "Receipt (UTC)", "Signed Amount", "Full Timeline"],
+          moves.map(function (m) {
+            return [
+              el("span", { className: "badge " + (m.movement_kind === "CAPTURE" ? "badge-pass" : "badge-fail"), text: m.movement_kind }),
+              el("span", { className: "mono", text: m.movement_id }),
+              el("span", { className: "mono", text: m.booking_id }),
+              m.method,
+              m.event_at_utc,
+              m.received_at_utc || "\u2014",
+              formatUsdCents(m.signed_cents),
+              el("button", {
+                type: "button",
+                className: "btn btn-sm",
+                text: "Booking Timeline",
+                onClick: function (ev) {
+                  openBookingDrill(snap, "Full Booking Timeline \u00b7 " + m.booking_id, [m.booking_id], ev.currentTarget, { from: fc.from, to: fc.to });
+                }
+              })
+            ];
+          }),
+          [6]
+        )
+      ];
+      if (!moves.length) {
+        nodes.push(el("div", { className: "empty-state", text: snap.sampled_drill ? "Selected movement is outside bounded 20-row embedded sample." : "No movements recorded for this selection." }));
+      } else if (bIds.length) {
+        nodes.push(el("p", { className: "section-note", text: "Note: Clicking Booking Timeline displays the full booking lifecycle and marks movements outside the active cashflow date window." }));
+      }
+      openDrill("Cashflow Movement Drill \u00b7 " + row.transaction_date_utc, nodes, trig);
+    }
+
+    if (!cfRows.length) {
+      panel.appendChild(el("div", { className: "empty-state", text: "No records for these cashflow filters." }));
+    } else {
+      // Aggregate daily signed cash for K03 chart across selected methods
+      var byDay = {};
+      cfRows.forEach(function (r) {
+        var cur = byDay[r.transaction_date_utc] || { transaction_date_utc: r.transaction_date_utc, capture_cents: 0n, refund_cents: 0n, net_flow_cents: 0n };
+        cur.capture_cents += toBig(r.capture_cents);
+        cur.refund_cents += toBig(r.refund_cents);
+        cur.net_flow_cents += toBig(r.net_flow_cents);
+        byDay[r.transaction_date_utc] = cur;
+      });
+      var cfSeries = Object.keys(byDay).sort().map(function (d) { return byDay[d]; });
+
+      panel.appendChild(el("div", { className: "card section-card" }, [
+        el("h3", { text: "K03 Daily Signed Net Cash Flow (Explicit Zero Line)" }),
+        el("p", { className: "section-note", text: "Captures appear on payment attempt UTC date; refunds appear as negative outflows on resolution UTC date (never receipt date). Click any bar or row to inspect movements." }),
+        el("div", { className: "chart-wrap" }, makeSignedCashSvg(cfSeries, function (r) { drillCashDay(r, null); })),
+        makeTable(
+          ["Transaction UTC", "Method", "Capture", "Refunds", "Net Flow", "Refund Cnt", "Avg Res", "Drill"],
+          cfRows.map(function (r) {
+            return [
+              r.transaction_date_utc, r.method, formatUsdCents(r.capture_cents), formatUsdCents(-toBig(r.refund_cents)),
+              el("span", { className: toBig(r.net_flow_cents) < 0n ? "badge badge-fail" : "badge badge-pass", text: formatUsdCents(r.net_flow_cents) }),
+              formatInt(r.successful_refund_count), formatHours(r.resolution_seconds, r.successful_refund_count),
+              el("button", { type: "button", className: "btn btn-sm", text: "Movements", onClick: function (ev) { drillCashDay(r, ev.currentTarget); } })
+            ];
+          }),
+          [2, 3, 4, 5, 6]
+        )
+      ]));
+    }
+
+    // Separate Payment Attempts Panel (own Attempt Date Range filter!)
+    var paySection = el("div", { className: "card section-card" }, [
+      el("h3", { text: "K04 Payment Attempts by UTC Attempt Date & Method" }),
+      el("div", { className: "filter-bar" }, [
+        el("div", { className: "filter-group" }, [
+          el("label", { for: "pm-from", text: "Attempt UTC From" }),
+          el("input", { id: "pm-from", type: "date", value: fp.from, onChange: function (e) { fp.from = e.target.value; renderPayments(); } })
+        ]),
+        el("div", { className: "filter-group" }, [
+          el("label", { for: "pm-to", text: "Attempt UTC To" }),
+          el("input", { id: "pm-to", type: "date", value: fp.to, onChange: function (e) { fp.to = e.target.value; renderPayments(); } })
+        ]),
+        el("div", { className: "filter-group" }, [
+          el("label", { for: "pm-method", text: "Attempt Method" }),
+          el("select", { id: "pm-method", onChange: function (e) { fp.method = e.target.value; renderPayments(); } }, [
+            el("option", { value: "ALL", text: "All methods", selected: fp.method === "ALL" })
+          ].concat(allMethods.map(function (m) {
+            return el("option", { value: m, text: m, selected: fp.method === m });
+          })))
+        ]),
+        el("button", {
+          type: "button",
+          className: "btn",
+          text: "Reset Attempts",
+          onClick: function () { fp.method = "ALL"; initFiltersForSnap(snap, false); renderPayments(); }
+        })
+      ]),
+      payRows.length ? makeTable(
+        ["Attempt UTC", "Method", "Attempts", "Succeeded", "Failed", "K04 Success %", "Captured"],
+        payRows.map(function (r) {
+          return [
+            r.attempt_date_utc, r.method, formatInt(r.attempt_count), formatInt(r.success_count),
+            formatInt(r.failed_count), formatPct(r.success_count, r.attempt_count), formatUsdCents(r.captured_cents)
+          ];
+        }),
+        [2, 3, 4, 5, 6]
+      ) : el("div", { className: "empty-state", text: "No records for these payment attempt filters." })
+    ]);
+    panel.appendChild(paySection);
+  }
+
+  function renderOperations() {
+    var panel = document.getElementById("panel-operations");
+    clearNode(panel);
+    var snap = getSnap();
+    if (!snap) return;
+
+    var fo = FILTERS.operations;
+    var allRoutes = uniqSorted(snap.mart_flight_daily.map(function (r) { return r.origin + "\u2192" + r.destination; }));
+    var allAirlines = uniqSorted(snap.mart_flight_daily.map(function (r) { return r.airline_code; }));
+    var outcomes = ["ON_TIME", "DELAYED", "CANCELLED", "DIVERTED", "UNKNOWN"];
+
+    panel.appendChild(el("h2", { className: "lead-question", text: "Flight Operations \u00b7 Which routes need attention?" }));
+    panel.appendChild(el("div", { className: "filter-bar" }, [
+      el("div", { className: "filter-group" }, [
+        el("label", { for: "op-from", text: "Local Flight From" }),
+        el("input", { id: "op-from", type: "date", value: fo.from, onChange: function (e) { fo.from = e.target.value; renderOperations(); } })
+      ]),
+      el("div", { className: "filter-group" }, [
+        el("label", { for: "op-to", text: "Local Flight To" }),
+        el("input", { id: "op-to", type: "date", value: fo.to, onChange: function (e) { fo.to = e.target.value; renderOperations(); } })
+      ]),
+      el("div", { className: "filter-group" }, [
+        el("label", { for: "op-route", text: "Directed Route" }),
+        el("select", { id: "op-route", onChange: function (e) { fo.route = e.target.value; renderOperations(); } }, [
+          el("option", { value: "ALL", text: "All routes", selected: fo.route === "ALL" })
+        ].concat(allRoutes.map(function (rt) {
+          return el("option", { value: rt, text: rt, selected: fo.route === rt });
+        })))
+      ]),
+      el("div", { className: "filter-group" }, [
+        el("label", { for: "op-airline", text: "Reporting Carrier" }),
+        el("select", { id: "op-airline", onChange: function (e) { fo.airline = e.target.value; renderOperations(); } }, [
+          el("option", { value: "ALL", text: "All carriers", selected: fo.airline === "ALL" })
+        ].concat(allAirlines.map(function (al) {
+          return el("option", { value: al, text: al, selected: fo.airline === al });
+        })))
+      ]),
+      el("div", { className: "filter-group" }, [
+        el("label", { for: "op-outcome", text: "Outcome (Impact Only)" }),
+        el("select", { id: "op-outcome", onChange: function (e) { fo.outcome = e.target.value; renderOperations(); } }, [
+          el("option", { value: "ALL", text: "All outcomes", selected: fo.outcome === "ALL" })
+        ].concat(outcomes.map(function (o) {
+          return el("option", { value: o, text: o, selected: fo.outcome === o });
+        })))
+      ]),
+      el("button", {
+        type: "button",
+        className: "btn",
+        id: "btn-reset-ops",
+        text: "Reset",
+        onClick: function () { fo.route = "ALL"; fo.airline = "ALL"; fo.outcome = "ALL"; initFiltersForSnap(snap, false); renderOperations(); }
+      })
+    ]));
+
+    var fltRows = snap.mart_flight_daily.filter(function (r) {
+      if (fo.from && r.flight_date_local < fo.from) return false;
+      if (fo.to && r.flight_date_local > fo.to) return false;
+      if (fo.route !== "ALL" && (r.origin + "\u2192" + r.destination) !== fo.route) return false;
+      if (fo.airline !== "ALL" && r.airline_code !== fo.airline) return false;
+      return true;
+    });
+
+    if (!fltRows.length) {
+      panel.appendChild(el("div", { className: "empty-state", text: "No records for these flight filters." }));
+      return;
+    }
+
+    var fltCnt = 0n, canCnt = 0n, divCnt = 0n, eligCnt = 0n, delCnt = 0n;
+    fltRows.forEach(function (r) {
+      fltCnt += toBig(r.flight_count);
+      canCnt += toBig(r.cancelled_count);
+      divCnt += toBig(r.diverted_count);
+      eligCnt += toBig(r.eligible_count);
+      delCnt += toBig(r.delayed_count);
+    });
+    var unkCnt = fltCnt - canCnt - divCnt - eligCnt;
+    var onTimeCnt = eligCnt - delCnt;
+
+    var sqls = PAYLOAD.sql_excerpts || {};
+    panel.appendChild(el("div", { className: "kpi-grid" }, [
+      makeKpiCard({ code: "LEGS", title: "Scheduled Legs (All)", value: formatInt(fltCnt), sub: "Includes unbooked legs (flight grain)", source: "mart_flight_daily", formula: "SUM(flight_count)", sql: sqls.mart_flight_daily }),
+      makeKpiCard({ code: "K09", title: "Flight Cancellation Rate", value: formatPct(canCnt, fltCnt), sub: formatInt(canCnt) + " / " + formatInt(fltCnt) + " legs", source: "mart_flight_daily", formula: "SUM(cancelled_count) / SUM(flight_count)" }),
+      makeKpiCard({ code: "K10", title: "Arrival Delay Rate (>=15m)", value: formatPct(delCnt, eligCnt), sub: formatInt(delCnt) + " / " + formatInt(eligCnt) + " eligible arrivals", source: "mart_flight_daily", formula: "SUM(delayed_count) / SUM(eligible_count) (null when eligible=0)" }),
+      makeKpiCard({ code: "DIV/UNK", title: "Diverted / Unknown Delay", value: formatInt(divCnt) + " / " + formatInt(unkCnt), sub: "Excluded from K10 denominator", source: "mart_flight_daily", formula: "diverted_count and non-cancelled/non-diverted null-delay legs" })
+    ]));
+
+    // Route disruption summary
+    var byRoute = {};
+    fltRows.forEach(function (r) {
+      var key = r.origin + "\u2192" + r.destination + " (" + r.airline_code + ")";
+      var cur = byRoute[key] || { key: key, route: r.origin + "\u2192" + r.destination, airline_code: r.airline_code, flight_count: 0n, cancelled_count: 0n, diverted_count: 0n, eligible_count: 0n, delayed_count: 0n };
+      cur.flight_count += toBig(r.flight_count);
+      cur.cancelled_count += toBig(r.cancelled_count);
+      cur.diverted_count += toBig(r.diverted_count);
+      cur.eligible_count += toBig(r.eligible_count);
+      cur.delayed_count += toBig(r.delayed_count);
+      byRoute[key] = cur;
+    });
+    var routeList = Object.keys(byRoute).sort().map(function (k) { return byRoute[k]; });
+
+    function drillRouteLegs(rObj, trig) {
+      var legs = (snap.drill_flights || []).filter(function (l) {
+        if (fo.from && l.flight_date_local < fo.from) return false;
+        if (fo.to && l.flight_date_local > fo.to) return false;
+        if ((l.origin + "\u2192" + l.destination) !== rObj.route) return false;
+        if (l.airline_code !== rObj.airline_code) return false;
+        return true;
+      });
+      var nodes = [
+        el("h3", { text: "Scheduled Legs for " + rObj.key + " (" + legs.length + ")" }),
+        el("p", { className: "section-note", text: "Flight operational status (CANCELLED/DELAYED/ON_TIME) is distinct from booking lifecycle status (PAID/CANCELLED/EXPIRED)." }),
+        makeTable(
+          ["Flight ID", "Local Date", "Flight No", "Dep", "Outcome", "Delay (min)", "Linked Paid Bookings"],
+          legs.map(function (l) {
+            var linked = (snap.mart_refund_impact || []).filter(function (m) { return m.flight_id === l.flight_id; });
+            return [
+              el("span", { className: "mono", text: l.flight_id }),
+              l.flight_date_local, l.flight_no, l.scheduled_dep_hhmm,
+              el("span", { className: "badge " + (l.outcome === "ON_TIME" ? "badge-pass" : (l.outcome === "CANCELLED" ? "badge-fail" : "badge-warn")), text: l.outcome }),
+              l.arr_delay_min === null || l.arr_delay_min === undefined ? "\u2014" : String(l.arr_delay_min),
+              linked.length ? el("button", {
+                type: "button",
+                className: "btn btn-sm",
+                text: "Inspect (" + linked.length + ")",
+                onClick: function (ev) { openBookingDrill(snap, "Paid Bookings on " + l.flight_id, linked.map(function (m) { return m.booking_id; }), ev.currentTarget, null); }
+              }) : "0 (unbooked leg)"
+            ];
+          }),
+          [5]
+        )
+      ];
+      openDrill("Flight Route Drill \u00b7 " + rObj.key, nodes, trig);
+    }
+
+    // Outcome breakdown & K06 by flight outcome
+    var impFiltered = (snap.mart_refund_impact || []).filter(function (r) {
+      if (fo.from && r.flight_date_local < fo.from) return false;
+      if (fo.to && r.flight_date_local > fo.to) return false;
+      if (fo.route !== "ALL" && (r.origin + "\u2192" + r.destination) !== fo.route) return false;
+      if (fo.airline !== "ALL" && r.airline_code !== fo.airline) return false;
+      if (fo.outcome !== "ALL" && r.outcome !== fo.outcome) return false;
+      return true;
+    });
+    var impByOutcome = {};
+    outcomes.forEach(function (o) { impByOutcome[o] = { paid: 0n, refunded: 0n, paid_cents: 0n, refund_cents: 0n }; });
+    impFiltered.forEach(function (r) {
+      var b = impByOutcome[r.outcome] || { paid: 0n, refunded: 0n, paid_cents: 0n, refund_cents: 0n };
+      b.paid += 1n;
+      if (r.has_refund) b.refunded += 1n;
+      b.paid_cents += toBig(r.paid_cents);
+      b.refund_cents += toBig(r.refund_cents);
+      impByOutcome[r.outcome] = b;
+    });
+    var legCountsByOutcome = { ON_TIME: onTimeCnt, DELAYED: delCnt, CANCELLED: canCnt, DIVERTED: divCnt, UNKNOWN: unkCnt };
+
+    panel.appendChild(el("div", { className: "two-col" }, [
+      el("div", { className: "card" }, [
+        el("h3", { text: "Route Operations & Delay Rate (K09 / K10)" }),
+        makeTable(
+          ["Route (Carrier)", "Legs", "K09 Cancel %", "Eligible", "K10 Delay %", "Drill"],
+          routeList.map(function (r) {
+            return [
+              r.key, formatInt(r.flight_count),
+              formatPct(r.cancelled_count, r.flight_count) + " (" + formatInt(r.cancelled_count) + "/" + formatInt(r.flight_count) + ")",
+              formatInt(r.eligible_count),
+              formatPct(r.delayed_count, r.eligible_count) + " (" + formatInt(r.delayed_count) + "/" + formatInt(r.eligible_count) + ")",
+              el("button", { type: "button", className: "btn btn-sm", text: "Legs", onClick: function (ev) { drillRouteLegs(r, ev.currentTarget); } })
+            ];
+          }),
+          [1, 3]
+        )
+      ]),
+      el("div", { className: "card" }, [
+        el("h3", { text: "Five Flight Outcomes & K06 Paid Refund Incidence" }),
+        el("p", { className: "section-note", text: "Caveat: Refund rates across flight outcomes reflect synthetic simulation rules, cohort ages, and late receipts — not causal real-world airline behavior. Outcome filter narrows paid impact only." }),
+        makeTable(
+          ["Flight Outcome", "Leg Sample", "Paid Sample", "Refunded Paid", "K06 Incidence"],
+          outcomes.map(function (o) {
+            var imp = impByOutcome[o];
+            return [
+              o, formatInt(legCountsByOutcome[o]), formatInt(imp.paid), formatInt(imp.refunded),
+              formatPct(imp.refunded, imp.paid) + " (" + formatInt(imp.refunded) + "/" + formatInt(imp.paid) + ")"
+            ];
+          }),
+          [1, 2, 3]
+        )
+      ])
+    ]));
+  }
+
+  function renderHealth() {
+    var panel = document.getElementById("panel-health");
+    clearNode(panel);
+    var h = PAYLOAD.health;
+    panel.appendChild(el("h2", { className: "lead-question", text: "Pipeline Health \u00b7 Can this release be trusted?" }));
+
+    if (!h) {
+      panel.appendChild(el("div", { className: "empty-state", text: "NOT_RUN \u2014 Run health audit metadata is missing from this export." }));
+      return;
+    }
+
+    var fh = FILTERS.health;
+    var allRuns = uniqSorted((h.mart_run_health || []).map(function (r) { return r.run_id; }));
+    var allStatuses = uniqSorted((h.mart_run_health || []).map(function (r) { return r.status; }));
+    var allSevs = uniqSorted((h.mart_run_health || []).map(function (r) { return r.severity; }));
+
+    var latest = h.latest_attempt || {};
+    panel.appendChild(el("div", { className: "kpi-grid" }, [
+      makeKpiCard({ code: "ACTIVE", title: "Active Release", value: h.active_release_id ? ("gen " + h.active_generation) : "NONE", sub: h.active_release_id || "No committed release", source: "current.json", formula: "Atomic pointer target", tone: "pos" }),
+      makeKpiCard({ code: "LATEST", title: "Latest Attempted Run", value: latest.status || "NOT_RUN", sub: (latest.batch_id ? ("batch " + latest.batch_id + " · ") : "") + (latest.run_id || "\u2014"), source: "audit/journal.jsonl", formula: "Newest run attempt (may fail without altering active release)", tone: latest.status === "FAILED" ? "neg" : "pos" }),
+      makeKpiCard({ code: "REPLAY", title: "Audited Replays", value: formatInt((h.replay_summary && h.replay_summary.total_audited_replays) || 0), sub: "Duplicate identical deliveries skipped cleanly", source: "raw_dispositions / journal", formula: "SUM(duplicates) on succeeded runs" }),
+      makeKpiCard({ code: "LATE", title: "Late Business Events", value: formatInt(h.late_business_events_total || 0), sub: "Delivery WARN count: " + formatInt(h.delivery_warnings_total || 0), source: "audit/journal.jsonl", formula: "Events predating prior cutoff received in new window" })
+    ]));
+
+    // Detailed C Incident Panel (when present)
+    if (h.latest_c_incident) {
+      var inc = h.latest_c_incident;
+      var qRows = inc.quarantine_records || [];
+      panel.appendChild(el("div", { className: "card section-card", style: "border-left: 5px solid #b91c1c;" }, [
+        el("h3", { text: "Blocked Release Incident \u00b7 " + (inc.batch_id || "Run") + " (" + (inc.check_id || "GATE") + " / " + (inc.reason_code || "FAILED") + ")" }),
+        el("p", { text: inc.error_summary || "Candidate rejected by quality gate." }),
+        el("p", { className: "section-note", text: "Run ID: " + inc.run_id + " | Active release preserved: " + (inc.active_release_preserved || "\u2014") + " | Quarantined rows: " + formatInt(inc.quarantined_rows || 0) + " | Evidence: " + (inc.evidence_path || "\u2014") }),
+        qRows.length ? makeTable(
+          ["Batch", "Feed", "Locator", "Reason", "Business Key", "Observed", "Expected"],
+          qRows.map(function (q) {
+            return [
+              q.batch_id, q.feed, (q.source_file || "\u2014") + ":" + (q.source_row_number || "\u2014"),
+              el("span", { className: "badge badge-fail", text: q.reason_code }),
+              el("span", { className: "mono", text: q.business_key || "\u2014" }),
+              JSON.stringify(q.observed), JSON.stringify(q.expected)
+            ];
+          }),
+          []
+        ) : null
+      ]));
+    }
+
+    // Run / check / severity filters ONLY (no business filters!)
+    panel.appendChild(el("div", { className: "filter-bar" }, [
+      el("div", { className: "filter-group" }, [
+        el("label", { for: "hl-run", text: "Run ID" }),
+        el("select", { id: "hl-run", onChange: function (e) { fh.run_id = e.target.value; renderHealth(); } }, [
+          el("option", { value: "ALL", text: "All runs", selected: fh.run_id === "ALL" })
+        ].concat(allRuns.map(function (rid) {
+          return el("option", { value: rid, text: rid, selected: fh.run_id === rid });
+        })))
+      ]),
+      el("div", { className: "filter-group" }, [
+        el("label", { for: "hl-status", text: "Check Status" }),
+        el("select", { id: "hl-status", onChange: function (e) { fh.status = e.target.value; renderHealth(); } }, [
+          el("option", { value: "ALL", text: "All statuses", selected: fh.status === "ALL" })
+        ].concat(allStatuses.map(function (st) {
+          return el("option", { value: st, text: st, selected: fh.status === st });
+        })))
+      ]),
+      el("div", { className: "filter-group" }, [
+        el("label", { for: "hl-sev", text: "Severity" }),
+        el("select", { id: "hl-sev", onChange: function (e) { fh.severity = e.target.value; renderHealth(); } }, [
+          el("option", { value: "ALL", text: "All severities", selected: fh.severity === "ALL" })
+        ].concat(allSevs.map(function (sv) {
+          return el("option", { value: sv, text: sv, selected: fh.severity === sv });
+        })))
+      ]),
+      el("button", {
+        type: "button",
+        className: "btn",
+        text: "Reset Health Filters",
+        onClick: function () { fh.run_id = "ALL"; fh.status = "ALL"; fh.severity = "ALL"; renderHealth(); }
+      })
+    ]));
+
+    var rows = (h.mart_run_health || []).filter(function (r) {
+      if (fh.run_id !== "ALL" && r.run_id !== fh.run_id) return false;
+      if (fh.status !== "ALL" && r.status !== fh.status) return false;
+      if (fh.severity !== "ALL" && r.severity !== fh.severity) return false;
+      return true;
+    });
+
+    panel.appendChild(el("div", { className: "card section-card" }, [
+      el("h3", { text: "mart_run_health Check Inventory (" + rows.length + " rows)" }),
+      rows.length ? makeTable(
+        ["Run ID", "Batch", "Check ID", "Status", "Severity", "Failures", "Reason", "Evidence", "Inspect"],
+        rows.map(function (r) {
+          var bCls = r.status === "PASS" ? "badge-pass" : (r.status === "WARN" ? "badge-warn" : (r.status === "FAIL" ? "badge-fail" : "badge-muted"));
+          return [
+            el("span", { className: "mono", text: r.run_id }),
+            r.batch_id || "\u2014",
+            el("span", { className: "mono", text: r.check_id }),
+            el("span", { className: "badge " + bCls, text: r.status }),
+            r.severity || "\u2014",
+            r.failures === null || r.failures === undefined ? "\u2014" : formatInt(r.failures),
+            r.reason_code || "\u2014",
+            el("span", { className: "mono", text: r.evidence_path || "\u2014" }),
+            el("button", {
+              type: "button",
+              className: "btn btn-sm",
+              text: "Detail",
+              onClick: function (ev) {
+                openDrill("Check Evidence \u00b7 " + r.check_id, [
+                  el("p", { text: "Run: " + r.run_id + " | Batch: " + (r.batch_id || "\u2014") + " | Status: " + r.status + " | Reason: " + (r.reason_code || "none") }),
+                  el("h3", { text: "Observed" }),
+                  el("pre", { className: "sql-box", text: JSON.stringify(r.observed, null, 2) }),
+                  el("h3", { text: "Expected" }),
+                  el("pre", { className: "sql-box", text: JSON.stringify(r.expected, null, 2) }),
+                  el("p", { className: "section-note", text: "Evidence path: " + (r.evidence_path || "\u2014") + " | Checked at: " + (r.checked_at_utc || "\u2014") })
+                ], ev.currentTarget);
+              }
+            })
+          ];
+        }),
+        [5]
+      ) : el("div", { className: "empty-state", text: "No check rows match the selected health filters." })
+    ]));
+  }
+
+  function renderActiveTab() {
+    renderHeader();
+    if (ACTIVE_TAB === "overview") renderOverview();
+    else if (ACTIVE_TAB === "payments") renderPayments();
+    else if (ACTIVE_TAB === "operations") renderOperations();
+    else if (ACTIVE_TAB === "health") renderHealth();
+  }
+
+  function activateTab(tabName) {
+    ACTIVE_TAB = tabName;
+    var btns = document.querySelectorAll("#main-tablist .tab-btn");
+    btns.forEach(function (b) {
+      var active = b.getAttribute("data-tab") === tabName;
+      b.setAttribute("aria-selected", String(active));
+      b.setAttribute("tabindex", active ? "0" : "-1");
+    });
+    ["overview", "payments", "operations", "health"].forEach(function (t) {
+      document.getElementById("panel-" + t).hidden = (t !== tabName);
+    });
+    renderActiveTab();
+  }
+
+  function setupEvents() {
+    var tabButtons = Array.prototype.slice.call(document.querySelectorAll("#main-tablist .tab-btn"));
+    tabButtons.forEach(function (btn, idx) {
+      btn.addEventListener("click", function () {
+        activateTab(btn.getAttribute("data-tab"));
+      });
+      btn.addEventListener("keydown", function (ev) {
+        var nextIdx = null;
+        if (ev.key === "ArrowRight") nextIdx = (idx + 1) % tabButtons.length;
+        else if (ev.key === "ArrowLeft") nextIdx = (idx - 1 + tabButtons.length) % tabButtons.length;
+        else if (ev.key === "Home") nextIdx = 0;
+        else if (ev.key === "End") nextIdx = tabButtons.length - 1;
+        if (nextIdx !== null) {
+          ev.preventDefault();
+          tabButtons[nextIdx].focus();
+          activateTab(tabButtons[nextIdx].getAttribute("data-tab"));
+        }
+      });
+    });
+
+    ["A", "B"].forEach(function (k) {
+      var b = document.getElementById("btn-snap-" + k);
+      if (b) {
+        b.addEventListener("click", function () {
+          if (!PAYLOAD || !PAYLOAD.snapshots || !PAYLOAD.snapshots[k]) return;
+          VIEWED_SNAP_KEY = k;
+          initFiltersForSnap(PAYLOAD.snapshots[k], true);
+          renderActiveTab();
+        });
+      }
+    });
+
+    document.getElementById("drill-close-btn").addEventListener("click", closeDrill);
+    document.getElementById("drill-backdrop").addEventListener("click", function (ev) {
+      if (ev.target === ev.currentTarget) closeDrill();
+    });
+    document.addEventListener("keydown", function (ev) {
+      if (ev.key === "Escape") closeDrill();
+    });
+  }
+
+  function boot() {
+    setupEvents();
+    var scriptEl = document.getElementById("travel-dwh-payload");
+    if (!scriptEl) {
+      showUnavailable("Embedded data block is missing.");
+      return;
+    }
+    try {
+      PAYLOAD = JSON.parse(scriptEl.textContent || "");
+    } catch (_err) {
+      showUnavailable("Embedded JSON payload could not be parsed.");
+      return;
+    }
+    if (!PAYLOAD || PAYLOAD.schema_version !== 1 || !PAYLOAD.snapshots || typeof PAYLOAD.snapshots !== "object") {
+      showUnavailable("Unsupported or invalid payload schema version.");
+      return;
+    }
+    VIEWED_SNAP_KEY = PAYLOAD.default_snapshot || Object.keys(PAYLOAD.snapshots)[0];
+    if (!VIEWED_SNAP_KEY || !PAYLOAD.snapshots[VIEWED_SNAP_KEY]) {
+      showUnavailable("No valid business snapshot present.");
+      return;
+    }
+    initFiltersForSnap(PAYLOAD.snapshots[VIEWED_SNAP_KEY], false);
+    activateTab("overview");
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", boot);
+  } else {
+    boot();
+  }
+})();
+
+  </script>
+</body>
+</html>

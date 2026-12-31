@@ -1,0 +1,15 @@
+{
+  "equal_amount_counterexample": {
+    "description": "Two distinct bookings each with a successful 10000-cent capture (T18)",
+    "correct_capture_cents": 20000,
+    "incorrect_sum_distinct_cents": 10000
+  },
+  "independent_r3_1500_practice": {
+    "description": "Isolated practice copy changing R3 from 1000 to 1500 cents per doc 20",
+    "k01_paid_cents": 50000,
+    "effective_refund_cents": 18500,
+    "k02_net_cents": 31500,
+    "cohort_jan01_net_cents": 26500,
+    "k03_jan10_net_flow_cents": -3500
+  }
+}

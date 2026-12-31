@@ -1,0 +1,51 @@
+schema_version: 1
+feed: bookings
+grain: One passenger booking on one scheduled flight segment
+primary_key:
+  - booking_id
+columns:
+  - name: booking_id
+    type: s
+    nullable: false
+    rule: id
+    description: Unique booking identifier
+  - name: customer_id
+    type: s
+    nullable: false
+    rule: id
+    description: Stable customer account identifier
+  - name: flight_id
+    type: s
+    nullable: false
+    rule: id
+    description: Referenced scheduled flight leg identifier
+  - name: promo_id
+    type: s
+    nullable: true
+    rule: id
+    disallowed_values:
+      - NO_PROMO
+    description: Optional applied promotion identifier (null when no promotion used)
+  - name: booked_at_utc
+    type: t
+    nullable: false
+    whole_seconds_only: true
+    description: UTC booking creation timestamp at whole-second precision
+  - name: list_cents
+    type: l
+    nullable: false
+    description: List price in integer USD cents
+  - name: discount_cents
+    type: l
+    nullable: false
+    description: Discount amount in integer USD cents
+  - name: payable_cents
+    type: l
+    nullable: false
+    description: Payable amount (list_cents - discount_cents) in integer USD cents
+  - name: currency
+    type: s
+    nullable: false
+    enum:
+      - USD
+    description: Fixed ISO currency code (USD only in v1)

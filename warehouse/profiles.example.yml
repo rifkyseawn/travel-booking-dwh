@@ -1,0 +1,14 @@
+# Template profile rendered per run into var/datasets/<dataset_id>/runs/<run_id>/profiles/profiles.yml.
+# Never commit generated run profiles or hardcode machine-specific absolute paths here.
+travel_dwh:
+  target: local
+  outputs:
+    local:
+      type: duckdb
+      path: "{{ env_var('TRAVEL_DWH_CANDIDATE_DB', '../var/candidate/warehouse.duckdb') }}"
+      schema: main
+      threads: 1
+      settings:
+        threads: 2
+        memory_limit: "2GB"
+        TimeZone: "UTC"

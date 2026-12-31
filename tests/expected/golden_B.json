@@ -1,0 +1,366 @@
+{
+  "scenario": "golden_B",
+  "batches": ["A", "B"],
+  "cutoff_utc": "2025-01-14T00:00:00Z",
+  "batch_B_accounting": {
+    "payments": {"physical": 1, "accepted": 0, "replay": 1, "quarantined": 0},
+    "refunds": {"physical": 1, "accepted": 1, "replay": 0, "quarantined": 0}
+  },
+  "summary": {
+    "bookings_created": 5,
+    "bookings_paid": 4,
+    "attempts_unique": 6,
+    "attempts_succeeded": 4,
+    "attempts_failed": 2,
+    "refund_requests_unique": 4,
+    "refund_requests_succeeded": 3,
+    "refund_requests_failed": 1,
+    "k01_paid_cents": 50000,
+    "effective_refund_cents": 18000,
+    "k02_net_cents": 32000,
+    "cohort_net_by_day": {
+      "2025-01-01": 27000,
+      "2025-01-02": 0,
+      "2025-01-03": 5000
+    },
+    "k03_jan10_net_flow_cents": -3000,
+    "k04_success_num": 4,
+    "k04_attempt_den": 6,
+    "k05_paid_num": 4,
+    "k05_created_den": 5,
+    "k06_refunded_paid_num": 2,
+    "k06_paid_den": 4,
+    "k07_refund_num": 18000,
+    "k07_paid_den": 50000,
+    "k08_resolution_seconds_num": 32400,
+    "k08_refund_count_den": 3,
+    "k08_hours": 3.0,
+    "k09_cancelled_num": 1,
+    "k09_flight_den": 3,
+    "k10_delayed_num": 1,
+    "k10_eligible_den": 2,
+    "k11_repeat_num": 1,
+    "k11_paying_customers_den": 3,
+    "k11_jan01_repeat_num": 0,
+    "k11_jan01_paying_customers_den": 2,
+    "method_net_cents": {
+      "CARD": 27000,
+      "WALLET": 5000
+    },
+    "method_attempts": {
+      "CARD": {"success": 2, "attempts": 4},
+      "WALLET": {"success": 2, "attempts": 2}
+    }
+  },
+  "fanout_demo": {
+    "bad_left_join_capture_cents": 60000,
+    "correct_capture_cents": 50000,
+    "inflation_cents": 10000
+  },
+  "booking_economics": [
+    {
+      "booking_id": "B1",
+      "paid_cents": 10000,
+      "refund_cents": 3000,
+      "net_cents": 7000,
+      "attempt_count": 2,
+      "success_count": 1,
+      "refund_count": 2,
+      "resolution_seconds": 18000,
+      "paid_flag": true,
+      "has_refund": true,
+      "last_event_type": "PAID",
+      "tier_at_booking": "BASIC",
+      "promo_code": "SAVE20"
+    },
+    {
+      "booking_id": "B2",
+      "paid_cents": 20000,
+      "refund_cents": 0,
+      "net_cents": 20000,
+      "attempt_count": 1,
+      "success_count": 1,
+      "refund_count": 0,
+      "resolution_seconds": 0,
+      "paid_flag": true,
+      "has_refund": false,
+      "last_event_type": "PAID",
+      "tier_at_booking": "BASIC",
+      "promo_code": "NO_PROMO"
+    },
+    {
+      "booking_id": "B3",
+      "paid_cents": 15000,
+      "refund_cents": 15000,
+      "net_cents": 0,
+      "attempt_count": 1,
+      "success_count": 1,
+      "refund_count": 1,
+      "resolution_seconds": 14400,
+      "paid_flag": true,
+      "has_refund": true,
+      "last_event_type": "CANCELLED",
+      "tier_at_booking": "BASIC",
+      "promo_code": "NO_PROMO"
+    },
+    {
+      "booking_id": "B4",
+      "paid_cents": 0,
+      "refund_cents": 0,
+      "net_cents": 0,
+      "attempt_count": 1,
+      "success_count": 0,
+      "refund_count": 0,
+      "resolution_seconds": 0,
+      "paid_flag": false,
+      "has_refund": false,
+      "last_event_type": "EXPIRED",
+      "tier_at_booking": "BASIC",
+      "promo_code": "NO_PROMO"
+    },
+    {
+      "booking_id": "B5",
+      "paid_cents": 5000,
+      "refund_cents": 0,
+      "net_cents": 5000,
+      "attempt_count": 1,
+      "success_count": 1,
+      "refund_count": 0,
+      "resolution_seconds": 0,
+      "paid_flag": true,
+      "has_refund": false,
+      "last_event_type": "PAID",
+      "tier_at_booking": "GOLD",
+      "promo_code": "NO_PROMO"
+    }
+  ],
+  "mart_booking_cohort_daily": [
+    {
+      "booking_date_utc": "2025-01-01",
+      "origin": "JFK",
+      "destination": "ORD",
+      "airline_code": "AX",
+      "booking_count": 2,
+      "paid_count": 2,
+      "paid_cents": 30000,
+      "refund_cents": 3000,
+      "net_cents": 27000,
+      "refunded_paid_count": 1
+    },
+    {
+      "booking_date_utc": "2025-01-02",
+      "origin": "LAX",
+      "destination": "SEA",
+      "airline_code": "BY",
+      "booking_count": 1,
+      "paid_count": 0,
+      "paid_cents": 0,
+      "refund_cents": 0,
+      "net_cents": 0,
+      "refunded_paid_count": 0
+    },
+    {
+      "booking_date_utc": "2025-01-02",
+      "origin": "ORD",
+      "destination": "BOS",
+      "airline_code": "AX",
+      "booking_count": 1,
+      "paid_count": 1,
+      "paid_cents": 15000,
+      "refund_cents": 15000,
+      "net_cents": 0,
+      "refunded_paid_count": 1
+    },
+    {
+      "booking_date_utc": "2025-01-03",
+      "origin": "LAX",
+      "destination": "SEA",
+      "airline_code": "BY",
+      "booking_count": 1,
+      "paid_count": 1,
+      "paid_cents": 5000,
+      "refund_cents": 0,
+      "net_cents": 5000,
+      "refunded_paid_count": 0
+    }
+  ],
+  "mart_cashflow_daily": [
+    {
+      "transaction_date_utc": "2025-01-01",
+      "method": "CARD",
+      "capture_cents": 30000,
+      "refund_cents": 0,
+      "net_flow_cents": 30000,
+      "successful_refund_count": 0,
+      "resolution_seconds": 0
+    },
+    {
+      "transaction_date_utc": "2025-01-02",
+      "method": "WALLET",
+      "capture_cents": 15000,
+      "refund_cents": 0,
+      "net_flow_cents": 15000,
+      "successful_refund_count": 0,
+      "resolution_seconds": 0
+    },
+    {
+      "transaction_date_utc": "2025-01-03",
+      "method": "WALLET",
+      "capture_cents": 5000,
+      "refund_cents": 0,
+      "net_flow_cents": 5000,
+      "successful_refund_count": 0,
+      "resolution_seconds": 0
+    },
+    {
+      "transaction_date_utc": "2025-01-10",
+      "method": "CARD",
+      "capture_cents": 0,
+      "refund_cents": 3000,
+      "net_flow_cents": -3000,
+      "successful_refund_count": 2,
+      "resolution_seconds": 18000
+    },
+    {
+      "transaction_date_utc": "2025-01-11",
+      "method": "WALLET",
+      "capture_cents": 0,
+      "refund_cents": 15000,
+      "net_flow_cents": -15000,
+      "successful_refund_count": 1,
+      "resolution_seconds": 14400
+    }
+  ],
+  "mart_payment_daily": [
+    {
+      "attempt_date_utc": "2025-01-01",
+      "method": "CARD",
+      "attempt_count": 3,
+      "success_count": 2,
+      "failed_count": 1,
+      "captured_cents": 30000
+    },
+    {
+      "attempt_date_utc": "2025-01-02",
+      "method": "CARD",
+      "attempt_count": 1,
+      "success_count": 0,
+      "failed_count": 1,
+      "captured_cents": 0
+    },
+    {
+      "attempt_date_utc": "2025-01-02",
+      "method": "WALLET",
+      "attempt_count": 1,
+      "success_count": 1,
+      "failed_count": 0,
+      "captured_cents": 15000
+    },
+    {
+      "attempt_date_utc": "2025-01-03",
+      "method": "WALLET",
+      "attempt_count": 1,
+      "success_count": 1,
+      "failed_count": 0,
+      "captured_cents": 5000
+    }
+  ],
+  "mart_flight_daily": [
+    {
+      "flight_date_local": "2025-01-10",
+      "origin": "JFK",
+      "destination": "ORD",
+      "airline_code": "AX",
+      "flight_count": 1,
+      "cancelled_count": 0,
+      "diverted_count": 0,
+      "eligible_count": 1,
+      "delayed_count": 1
+    },
+    {
+      "flight_date_local": "2025-01-11",
+      "origin": "ORD",
+      "destination": "BOS",
+      "airline_code": "AX",
+      "flight_count": 1,
+      "cancelled_count": 1,
+      "diverted_count": 0,
+      "eligible_count": 0,
+      "delayed_count": 0
+    },
+    {
+      "flight_date_local": "2025-01-12",
+      "origin": "LAX",
+      "destination": "SEA",
+      "airline_code": "BY",
+      "flight_count": 1,
+      "cancelled_count": 0,
+      "diverted_count": 0,
+      "eligible_count": 1,
+      "delayed_count": 0
+    }
+  ],
+  "mart_refund_impact": [
+    {
+      "booking_id": "B1",
+      "customer_id": "C1",
+      "flight_id": "F1",
+      "booking_date_utc": "2025-01-01",
+      "flight_date_local": "2025-01-10",
+      "origin": "JFK",
+      "destination": "ORD",
+      "airline_code": "AX",
+      "outcome": "DELAYED",
+      "paid_cents": 10000,
+      "refund_cents": 3000,
+      "has_refund": true
+    },
+    {
+      "booking_id": "B2",
+      "customer_id": "C2",
+      "flight_id": "F1",
+      "booking_date_utc": "2025-01-01",
+      "flight_date_local": "2025-01-10",
+      "origin": "JFK",
+      "destination": "ORD",
+      "airline_code": "AX",
+      "outcome": "DELAYED",
+      "paid_cents": 20000,
+      "refund_cents": 0,
+      "has_refund": false
+    },
+    {
+      "booking_id": "B3",
+      "customer_id": "C3",
+      "flight_id": "F2",
+      "booking_date_utc": "2025-01-02",
+      "flight_date_local": "2025-01-11",
+      "origin": "ORD",
+      "destination": "BOS",
+      "airline_code": "AX",
+      "outcome": "CANCELLED",
+      "paid_cents": 15000,
+      "refund_cents": 15000,
+      "has_refund": true
+    },
+    {
+      "booking_id": "B5",
+      "customer_id": "C1",
+      "flight_id": "F3",
+      "booking_date_utc": "2025-01-03",
+      "flight_date_local": "2025-01-12",
+      "origin": "LAX",
+      "destination": "SEA",
+      "airline_code": "BY",
+      "outcome": "ON_TIME",
+      "paid_cents": 5000,
+      "refund_cents": 0,
+      "has_refund": false
+    }
+  ],
+  "top_routes": [
+    {"origin": "JFK", "destination": "ORD", "paid_cents": 30000},
+    {"origin": "ORD", "destination": "BOS", "paid_cents": 15000},
+    {"origin": "LAX", "destination": "SEA", "paid_cents": 5000}
+  ]
+}

@@ -1,0 +1,184 @@
+{
+  "schema_version": 1,
+  "spec": "looker_studio_parity_golden_b",
+  "dataset_id": "golden",
+  "execution_scope": "offline_preparation_only",
+  "live_connector_status": "NOT_RUN",
+  "billing_account_required_for_live_connector": true,
+  "suppressed_metrics": [
+    {
+      "metric_id": "K11",
+      "reason": "Distinct repeat customer counts cannot be summed from pre-aggregated daily marts without customer_id detail."
+    },
+    {
+      "metric_id": "K06_flight_outcome_cross_join",
+      "reason": "Cross-mart join between mart_flight_daily and mart_booking_cohort_daily is forbidden; use local mart_refund_impact."
+    }
+  ],
+  "visuals": [
+    {
+      "visual_id": "overview_k01_paid_booking_value",
+      "metric_id": "K01",
+      "table": "mart_booking_cohort_daily",
+      "date_role": "booking_date_utc",
+      "filter_dimensions": ["booking_date_utc", "origin", "destination", "airline_code"],
+      "required_fields": ["booking_date_utc", "paid_cents"],
+      "formula_sql": "SUM(paid_cents)",
+      "unit": "usd_cents",
+      "expected_golden_b": 50000
+    },
+    {
+      "visual_id": "overview_k02_net_collected_by_cohort",
+      "metric_id": "K02",
+      "table": "mart_booking_cohort_daily",
+      "date_role": "booking_date_utc",
+      "filter_dimensions": ["booking_date_utc", "origin", "destination", "airline_code"],
+      "required_fields": ["booking_date_utc", "paid_cents", "refund_cents", "net_cents"],
+      "formula_sql": "SUM(net_cents)",
+      "unit": "usd_cents",
+      "expected_golden_b": 32000
+    },
+    {
+      "visual_id": "overview_k05_booking_conversion",
+      "metric_id": "K05",
+      "table": "mart_booking_cohort_daily",
+      "date_role": "booking_date_utc",
+      "filter_dimensions": ["booking_date_utc", "origin", "destination", "airline_code"],
+      "required_fields": ["booking_date_utc", "paid_count", "booking_count"],
+      "numerator_sql": "SUM(paid_count)",
+      "denominator_sql": "SUM(booking_count)",
+      "expected_golden_b_numerator": 4,
+      "expected_golden_b_denominator": 5
+    },
+    {
+      "visual_id": "overview_k06_cohort_refund_incidence",
+      "metric_id": "K06",
+      "table": "mart_booking_cohort_daily",
+      "date_role": "booking_date_utc",
+      "filter_dimensions": ["booking_date_utc", "origin", "destination", "airline_code"],
+      "required_fields": ["booking_date_utc", "refunded_paid_count", "paid_count"],
+      "numerator_sql": "SUM(refunded_paid_count)",
+      "denominator_sql": "SUM(paid_count)",
+      "expected_golden_b_numerator": 2,
+      "expected_golden_b_denominator": 4
+    },
+    {
+      "visual_id": "overview_k07_refund_amount_ratio",
+      "metric_id": "K07",
+      "table": "mart_booking_cohort_daily",
+      "date_role": "booking_date_utc",
+      "filter_dimensions": ["booking_date_utc", "origin", "destination", "airline_code"],
+      "required_fields": ["booking_date_utc", "refund_cents", "paid_cents"],
+      "numerator_sql": "SUM(refund_cents)",
+      "denominator_sql": "SUM(paid_cents)",
+      "expected_golden_b_numerator": 18000,
+      "expected_golden_b_denominator": 50000
+    },
+    {
+      "visual_id": "overview_k12_top_routes",
+      "metric_id": "K12",
+      "table": "mart_booking_cohort_daily",
+      "date_role": "booking_date_utc",
+      "filter_dimensions": ["booking_date_utc", "origin", "destination", "airline_code"],
+      "required_fields": ["origin", "destination", "paid_cents"],
+      "expected_golden_b_top_route": {
+        "origin": "JFK",
+        "destination": "ORD",
+        "paid_cents": 30000
+      }
+    },
+    {
+      "visual_id": "cashflow_k03_daily_net_cash_flow",
+      "metric_id": "K03",
+      "table": "mart_cashflow_daily",
+      "date_role": "transaction_date_utc",
+      "filter_dimensions": ["transaction_date_utc", "method"],
+      "required_fields": ["transaction_date_utc", "method", "capture_cents", "refund_cents", "net_flow_cents"],
+      "formula_sql": "SUM(net_flow_cents)",
+      "unit": "usd_cents",
+      "expected_golden_b": 32000
+    },
+    {
+      "visual_id": "cashflow_k08_mean_refund_resolution_hours",
+      "metric_id": "K08",
+      "table": "mart_cashflow_daily",
+      "date_role": "transaction_date_utc",
+      "filter_dimensions": ["transaction_date_utc", "method"],
+      "required_fields": ["transaction_date_utc", "method", "resolution_seconds", "successful_refund_count"],
+      "numerator_sql": "SUM(resolution_seconds)",
+      "denominator_sql": "SUM(successful_refund_count)",
+      "expected_golden_b_numerator": 32400,
+      "expected_golden_b_denominator": 3
+    },
+    {
+      "visual_id": "payments_k04_payment_success_rate",
+      "metric_id": "K04",
+      "table": "mart_payment_daily",
+      "date_role": "attempt_date_utc",
+      "filter_dimensions": ["attempt_date_utc", "method"],
+      "required_fields": ["attempt_date_utc", "method", "success_count", "attempt_count", "failed_count", "captured_cents"],
+      "numerator_sql": "SUM(success_count)",
+      "denominator_sql": "SUM(attempt_count)",
+      "expected_golden_b_numerator": 4,
+      "expected_golden_b_denominator": 6
+    },
+    {
+      "visual_id": "flights_k09_cancellation_rate",
+      "metric_id": "K09",
+      "table": "mart_flight_daily",
+      "date_role": "flight_date_local",
+      "filter_dimensions": ["flight_date_local", "origin", "destination", "airline_code"],
+      "required_fields": ["flight_date_local", "cancelled_count", "flight_count"],
+      "numerator_sql": "SUM(cancelled_count)",
+      "denominator_sql": "SUM(flight_count)",
+      "expected_golden_b_numerator": 1,
+      "expected_golden_b_denominator": 3
+    },
+    {
+      "visual_id": "flights_k10_arrival_delay_rate",
+      "metric_id": "K10",
+      "table": "mart_flight_daily",
+      "date_role": "flight_date_local",
+      "filter_dimensions": ["flight_date_local", "origin", "destination", "airline_code"],
+      "required_fields": ["flight_date_local", "delayed_count", "eligible_count"],
+      "numerator_sql": "SUM(delayed_count)",
+      "denominator_sql": "SUM(eligible_count)",
+      "expected_golden_b_numerator": 1,
+      "expected_golden_b_denominator": 2
+    }
+  ],
+  "golden_b_comparison_points": [
+    {
+      "checkpoint_id": "CP1_K01_PAID_BOOKING_VALUE",
+      "table": "mart_booking_cohort_daily",
+      "where_sql": "1 = 1",
+      "expr_sql": "SUM(paid_cents)",
+      "expected_cents": 50000,
+      "expected_display_usd": "$500.00"
+    },
+    {
+      "checkpoint_id": "CP2_K02_NET_COLLECTED",
+      "table": "mart_booking_cohort_daily",
+      "where_sql": "1 = 1",
+      "expr_sql": "SUM(net_cents)",
+      "expected_cents": 32000,
+      "expected_display_usd": "$320.00"
+    },
+    {
+      "checkpoint_id": "CP3_K03_SIGNED_JAN10_CARD_CASHFLOW",
+      "table": "mart_cashflow_daily",
+      "where_sql": "transaction_date_utc = DATE '2025-01-10' AND method = 'CARD'",
+      "expr_sql": "SUM(net_flow_cents)",
+      "expected_cents": -3000,
+      "expected_display_usd": "-$30.00"
+    },
+    {
+      "checkpoint_id": "CP4_K03_SIGNED_JAN11_WALLET_CASHFLOW",
+      "table": "mart_cashflow_daily",
+      "where_sql": "transaction_date_utc = DATE '2025-01-11' AND method = 'WALLET'",
+      "expr_sql": "SUM(net_flow_cents)",
+      "expected_cents": -15000,
+      "expected_display_usd": "-$150.00"
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+booking_id,customer_id,flight_id,promo_id,booked_at_utc,list_cents,discount_cents,payable_cents,currency

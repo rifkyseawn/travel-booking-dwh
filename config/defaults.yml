@@ -1,0 +1,14 @@
+# Default local runtime settings tuned for an 8 GB RAM host.
+# Precedence: explicit CLI flags > allowlisted TRAVEL_DWH_* env vars > preset > defaults.
+schema_version: 1
+data_root: var
+memory_limit: 2GB
+duckdb_threads: 2
+dbt_threads: 1
+spill_dir: null
+disk_floor_gib: 3.0
+disk_reserve_gib: 1.0
+chunk_size: 10000
+low_memory_warn_mib: 1024
+dbt_send_anonymous_usage_stats: false
+dbt_version_check: false

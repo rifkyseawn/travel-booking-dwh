@@ -1,0 +1,51 @@
+[build-system]
+requires = ["hatchling==1.33.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "travel-dwh"
+version = "0.1.0"
+description = "Reproducible offline Travel Booking & Flight Operations Data Warehouse portfolio project"
+readme = "README.md"
+requires-python = ">=3.11,<3.12"
+dependencies = [
+    "duckdb==1.4.5",
+    "dbt-core==1.10.23",
+    "dbt-duckdb==1.10.1",
+    "PyYAML==6.0.5",
+]
+
+[project.scripts]
+travel-dwh = "travel_dwh.cli:main"
+
+[dependency-groups]
+dev = [
+    "pytest==9.2.0",
+    "ruff==0.17.8",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/travel_dwh"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--strict-markers"
+markers = [
+    "unit: Fast deterministic unit tests",
+    "integration: Multi-component and subprocess integration tests",
+    "regression: Golden, adversarial, and parity regression tests",
+    "ui: Browser rendering and interaction tests",
+    "bts: Public BTS flight adapter tests",
+    "scale: Bounded medium and scale resource tests",
+    "airflow: Separate Linux Airflow integration tests",
+    "cloud: Optional BigQuery and Looker offline preparation tests",
+]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W", "UP", "B"]
+ignore = ["E501"]

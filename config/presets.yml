@@ -1,0 +1,219 @@
+# Deterministic conditional simulator policy and preset registry (docs/sources.md).
+schema_version: 1
+generator_version: sim-v2
+default_seed: 42
+default_period: "2025-01"
+
+calendar:
+  period_start: "2025-01-01"
+  period_end: "2025-01-31"
+  customer_initial_effective_utc: "2024-10-01T00:00:00Z"
+  customer_upgrade_effective_utc: "2025-01-01T00:00:00Z"
+  always_on_promo_from_utc: "2024-11-01T00:00:00Z"
+  always_on_promo_to_utc: "2025-02-01T00:00:00Z"
+  campaign_promo_from_utc: "2024-12-10T00:00:00Z"
+  campaign_promo_to_utc: "2024-12-24T00:00:00Z"
+  batch_a_cutoff_utc: "2025-02-02T00:00:00Z"
+  batch_a_received_at_utc: "2025-02-01T23:00:00Z"
+  batch_b_cutoff_utc: "2025-02-03T00:00:00Z"
+  batch_b_received_at_utc: "2025-02-02T08:00:00Z"
+  high_demand_days: [1, 2, 3, 4, 5, 17, 18, 19, 20]
+  peak_demand_days_jan1_5: [1, 2, 3, 4, 5]
+  peak_demand_days_jan17_20: [17, 18, 19, 20]
+
+presets:
+  small:
+    booking_target: 10000
+    customer_pool: 1000
+    promo_pool: 10
+    synthetic_legs: 500
+    promotions_enabled: true
+  medium:
+    booking_target: 100000
+    customer_pool: 10000
+    promo_pool: 40
+    synthetic_legs: 5000
+    promotions_enabled: true
+  scale:
+    booking_target: 1000000
+    customer_pool: 100000
+    promo_pool: 100
+    synthetic_legs: 50000
+    promotions_enabled: true
+
+bounds:
+  booking_target_min: 1
+  booking_target_max: 1000000
+  customer_pool_min: 1
+  customer_pool_max: 100000
+  promo_pool_enabled_min: 2
+  promo_pool_max: 100
+  synthetic_legs_min: 2
+  synthetic_legs_max: 50000
+
+routes:
+  # Ordered by service_index % 10
+  - residues: [0, 1, 2]
+    airline_code: AX
+    origin: JFK
+    destination: ORD
+    base_cents: 21000
+    demand_weight: 140
+  - residues: [3, 4]
+    airline_code: AX
+    origin: ORD
+    destination: BOS
+    base_cents: 16000
+    demand_weight: 100
+  - residues: [5, 6, 7]
+    airline_code: BY
+    origin: LAX
+    destination: SEA
+    base_cents: 18500
+    demand_weight: 130
+  - residues: [8, 9]
+    airline_code: BY
+    origin: SEA
+    destination: LAX
+    base_cents: 17500
+    demand_weight: 90
+
+departure_times_hhmm: ["0630", "0815", "1230", "1600", "1830", "2100"]
+
+bts_unknown_route:
+  demand_weight: 100
+  base_cents_min: 12000
+  base_cents_max: 32000
+
+flight_disruption_bp:
+  cancelled_base: 300
+  diverted_base: 100
+  unknown_base: 100
+  delayed_base: 2000
+  high_demand_cancelled_add: 100
+  high_demand_delayed_add: 500
+  delayed_min_minutes: 15
+  delayed_max_minutes: 120
+  on_time_min_minutes: -25
+  on_time_max_minutes: 14
+
+segments:
+  occasional:
+    digits: [1, 2, 3, 4, 5, 6]
+    account_weight: 1
+    lead_bucket_weights: [5, 20, 40, 35]
+    card_share_bp: 4500
+    upgrade_bp: 200
+    weekday_pref: 100
+    weekend_pref: 120
+  regular:
+    digits: [7, 8, 9]
+    account_weight: 3
+    lead_bucket_weights: [15, 40, 30, 15]
+    card_share_bp: 6000
+    upgrade_bp: 1200
+    weekday_pref: 100
+    weekend_pref: 120
+  frequent:
+    digits: [0]
+    account_weight: 6
+    lead_bucket_weights: [40, 40, 15, 5]
+    card_share_bp: 8000
+    upgrade_bp: 5000
+    weekday_pref: 115
+    weekend_pref: 90
+
+lead_buckets:
+  - min_days: 1
+    max_days: 3
+    fare_factor: 155
+  - min_days: 4
+    max_days: 14
+    fare_factor: 125
+  - min_days: 15
+    max_days: 30
+    fare_factor: 105
+  - min_days: 31
+    max_days: 60
+    fare_factor: 90
+
+demand_factors:
+  season_jan1_5: 160
+  season_jan17_20: 130
+  season_default: 100
+  weekday_fri_sun: 125
+  weekday_sat: 110
+  weekday_mon_thu: 100
+  campaign_intensity: 160
+  non_campaign_intensity: 100
+
+pricing:
+  season_high_factor: 120
+  season_base_factor: 100
+  noise_min: 90
+  noise_max: 110
+  redeem_base_bp: 2000
+  redeem_campaign_add_bp: 1500
+  redeem_gold_add_bp: 500
+  campaign_discount_pct: 15
+  always_on_discount_pct: 10
+
+payments_and_refunds:
+  first_failure_bp: 1500
+  retry_bp: 7000
+  retry_success_bp: 8000
+  voluntary_cancel_long_bp: 400
+  voluntary_cancel_short_bp: 150
+  voluntary_cancel_refund_pct: 80
+  voluntary_cancel_res_hours_min: 2
+  voluntary_cancel_res_hours_max: 12
+  cancelled_leg_res_hours_min: 8
+  cancelled_leg_res_hours_max: 30
+  claim_bp:
+    ON_TIME: 500
+    DELAYED: 2000
+    DIVERTED: 3500
+    UNKNOWN: 700
+  claim_refund_pct: 50
+  split_bp: 2000
+  refund_success_bp: 9500
+  claim_res_hours:
+    ON_TIME: [1, 6]
+    UNKNOWN: [1, 6]
+    DELAYED: [4, 12]
+    DIVERTED: [8, 18]
+
+late_delivery:
+  late_family_bp: 100
+  late_refund_bp: 500
+
+# Complete counter-based SHA-256 draw tag registry: ["sim-v2", seed, feed, ordinal, field, index]
+draw_tag_registry:
+  flights:
+    - {field: disruption, ordinal_rule: flight_ordinal, index_rule: "0"}
+    - {field: arr_delay_min, ordinal_rule: flight_ordinal, index_rule: "0"}
+    - {field: route_fare, ordinal_rule: "ORIGIN->DESTINATION Unicode arrow string", index_rule: "0"}
+  customer_versions:
+    - {field: upgrade, ordinal_rule: customer_ordinal, index_rule: "0"}
+  bookings:
+    - {field: segment, ordinal_rule: booking_ordinal, index_rule: "0"}
+    - {field: customer_id, ordinal_rule: booking_ordinal, index_rule: "0"}
+    - {field: flight_id, ordinal_rule: booking_ordinal, index_rule: "0"}
+    - {field: lead_bucket, ordinal_rule: booking_ordinal, index_rule: "0"}
+    - {field: lead_days, ordinal_rule: booking_ordinal, index_rule: "0"}
+    - {field: booked_at_utc, ordinal_rule: booking_ordinal, index_rule: "0"}
+    - {field: price_noise, ordinal_rule: booking_ordinal, index_rule: "0"}
+    - {field: redeem, ordinal_rule: booking_ordinal, index_rule: "0"}
+    - {field: promo_id, ordinal_rule: booking_ordinal, index_rule: "0"}
+    - {field: method, ordinal_rule: booking_ordinal, index_rule: "0"}
+    - {field: first_failure, ordinal_rule: booking_ordinal, index_rule: "0"}
+    - {field: retry, ordinal_rule: booking_ordinal, index_rule: "0"}
+    - {field: retry_success, ordinal_rule: booking_ordinal, index_rule: "0"}
+    - {field: voluntary_cancel, ordinal_rule: booking_ordinal, index_rule: "0"}
+    - {field: claim, ordinal_rule: booking_ordinal, index_rule: "0"}
+    - {field: split, ordinal_rule: booking_ordinal, index_rule: "0"}
+    - {field: late_family, ordinal_rule: booking_ordinal, index_rule: "0"}
+  refunds:
+    - {field: refund_success, ordinal_rule: booking_ordinal, index_rule: "request_seq (1..2)"}
+    - {field: resolution_hours, ordinal_rule: booking_ordinal, index_rule: "request_seq (1..2)"}
+    - {field: late_refund, ordinal_rule: booking_ordinal, index_rule: "request_seq (1..2)"}

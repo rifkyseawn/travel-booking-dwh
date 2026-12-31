@@ -1,0 +1,133 @@
+version: 2
+
+models:
+  - name: dim_date
+    description: Continuous calendar spine covering all observed UTC/local date roles and reporting window boundaries (grain 1 row per date_day).
+    columns:
+      - name: date_day
+        description: Calendar date primary key (role-agnostic date value; UTC vs local semantics carried by fact foreign keys).
+        data_tests:
+          - not_null
+          - unique
+      - name: calendar_year
+        description: Gregorian four-digit year.
+        data_tests:
+          - not_null
+      - name: month_number
+        description: Month number 1-12.
+        data_tests:
+          - not_null
+      - name: day_of_month
+        description: Day of month 1-31.
+        data_tests:
+          - not_null
+      - name: iso_weekday
+        description: ISO weekday (Monday=1 through Sunday=7).
+        data_tests:
+          - not_null
+      - name: month_start
+        description: First day of calendar month.
+        data_tests:
+          - not_null
+
+  - name: dim_customer
+    description: SCD Type 2 customer dimension built from dated change logs with half-open intervals [valid_from_utc, valid_to_utc) (grain 1 row per customer_id + valid_from_utc).
+    columns:
+      - name: customer_sk
+        description: Deterministic SHA-256 surrogate key over ['dim_customer', customer_id, valid_from_utc].
+        data_tests:
+          - not_null
+          - unique
+      - name: customer_id
+        description: Stable customer account identifier across historical versions.
+        data_tests:
+          - not_null
+      - name: valid_from_utc
+        description: Inclusive UTC start of version validity.
+        data_tests:
+          - not_null
+      - name: valid_to_utc
+        description: Exclusive UTC end of version validity (null only for the open current version).
+      - name: tier
+        description: Customer loyalty tier during this interval (BASIC or GOLD).
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["BASIC", "GOLD"]
+      - name: home_market
+        description: Two-letter uppercase market code.
+        data_tests:
+          - not_null
+      - name: is_current
+        description: True iff valid_to_utc is null (exactly one per customer_id).
+        data_tests:
+          - not_null
+
+  - name: dim_airline
+    description: Conformed reporting airline code dimension observed in the dataset period (grain 1 row per airline_code).
+    columns:
+      - name: airline_sk
+        description: Deterministic SHA-256 surrogate key over ['dim_airline', airline_code].
+        data_tests:
+          - not_null
+          - unique
+      - name: airline_code
+        description: Uppercase carrier code preserving suffixes.
+        data_tests:
+          - not_null
+          - unique
+
+  - name: dim_airport
+    description: Conformed airport code dimension across both origin and destination roles (grain 1 row per airport_code).
+    columns:
+      - name: airport_sk
+        description: Deterministic SHA-256 surrogate key over ['dim_airport', airport_code].
+        data_tests:
+          - not_null
+          - unique
+      - name: airport_code
+        description: Three-letter uppercase airport code.
+        data_tests:
+          - not_null
+          - unique
+
+  - name: dim_promotion
+    description: Conformed promotional offer dimension including the reserved NO_PROMO sentinel row (grain 1 row per promo_id).
+    columns:
+      - name: promo_sk
+        description: Deterministic SHA-256 surrogate key over ['dim_promotion', promo_id].
+        data_tests:
+          - not_null
+          - unique
+      - name: promo_id
+        description: Promotional offer identifier or reserved sentinel NO_PROMO.
+        data_tests:
+          - not_null
+          - unique
+      - name: promo_code
+        description: Unique uppercase promotional code or NO_PROMO sentinel.
+        data_tests:
+          - not_null
+          - unique
+      - name: valid_from_utc
+        description: Inclusive UTC start of offer validity (null only for NO_PROMO sentinel).
+      - name: valid_to_utc
+        description: Exclusive UTC end of offer validity (null only for NO_PROMO sentinel).
+
+  - name: dim_payment_method
+    description: Conformed payment method dimension (grain 1 row per method).
+    columns:
+      - name: method_sk
+        description: Deterministic SHA-256 surrogate key over ['dim_payment_method', method].
+        data_tests:
+          - not_null
+          - unique
+      - name: method
+        description: Payment method code (CARD or WALLET).
+        data_tests:
+          - not_null
+          - unique
+          - accepted_values:
+              arguments:
+                values: ["CARD", "WALLET"]

@@ -1,0 +1,92 @@
+version: 2
+
+models:
+  - name: int_capture_by_booking
+    description: Pre-aggregated payment attempts and successful capture cents per booking_id before joining to refunds (grain 1 row per attempted booking_id).
+    columns:
+      - name: booking_id
+        description: Booking primary key.
+        data_tests:
+          - not_null
+          - unique
+          - relationships:
+              arguments:
+                to: ref('fact_bookings')
+                field: booking_id
+      - name: paid_cents
+        description: Total successful captured cents for this booking.
+        data_tests:
+          - not_null
+      - name: attempt_count
+        description: Total final payment attempts including failures.
+        data_tests:
+          - not_null
+      - name: success_count
+        description: Count of successful payment attempts (0 or 1).
+        data_tests:
+          - not_null
+
+  - name: int_refund_by_booking
+    description: Pre-aggregated successful refund cents, counts, and resolution seconds per booking_id mapped through unique fact_payments (grain 1 row per refunded booking_id).
+    columns:
+      - name: booking_id
+        description: Booking primary key.
+        data_tests:
+          - not_null
+          - unique
+          - relationships:
+              arguments:
+                to: ref('fact_bookings')
+                field: booking_id
+      - name: refund_cents
+        description: Total successful effective refund cents for this booking.
+        data_tests:
+          - not_null
+      - name: refund_count
+        description: Count of successful refund requests for this booking.
+        data_tests:
+          - not_null
+      - name: resolution_seconds
+        description: Summed elapsed resolution seconds across successful refund requests.
+        data_tests:
+          - not_null
+
+  - name: int_booking_economics
+    description: Complete per-booking financial summary joining independent capture and refund rollups plus latest event onto the booking spine (grain 1 row per booking_id).
+    columns:
+      - name: booking_id
+        description: Booking primary key (1:1 with fact_bookings).
+        data_tests:
+          - not_null
+          - unique
+          - relationships:
+              arguments:
+                to: ref('fact_bookings')
+                field: booking_id
+      - name: paid_cents
+        description: Captured cents (0 if unpaid).
+        data_tests:
+          - not_null
+      - name: refund_cents
+        description: Cumulative successful refund cents (0 if unrefunded).
+        data_tests:
+          - not_null
+      - name: net_cents
+        description: Net collected amount (paid_cents - refund_cents). Not OTA revenue or profit.
+        data_tests:
+          - not_null
+      - name: paid_flag
+        description: True iff the booking was ever successfully paid.
+        data_tests:
+          - not_null
+      - name: has_refund
+        description: True iff the booking has at least one successful refund request.
+        data_tests:
+          - not_null
+      - name: last_event_type
+        description: Latest booking status event ordered by occurred_at_utc DESC, sequence_no DESC.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["CREATED", "PAID", "EXPIRED", "CANCELLED"]

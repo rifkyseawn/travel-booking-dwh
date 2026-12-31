@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "target": "bigquery",
+  "dataset_id": "golden",
+  "expected_golden_b_totals": {
+    "mart_booking_cohort_daily": {
+      "row_count": 4,
+      "booking_count": 5,
+      "paid_count": 4,
+      "paid_cents": 50000,
+      "refund_cents": 18000,
+      "net_cents": 32000,
+      "refunded_paid_count": 2
+    },
+    "mart_cashflow_daily": {
+      "row_count": 5,
+      "capture_cents": 50000,
+      "refund_cents": 18000,
+      "net_flow_cents": 32000,
+      "successful_refund_count": 3,
+      "resolution_seconds": 32400,
+      "min_day_net_flow_cents": -15000,
+      "jan10_card_net_flow_cents": -3000
+    },
+    "mart_payment_daily": {
+      "row_count": 4,
+      "attempt_count": 6,
+      "success_count": 4,
+      "failed_count": 2,
+      "captured_cents": 50000
+    },
+    "mart_flight_daily": {
+      "row_count": 3,
+      "flight_count": 3,
+      "cancelled_count": 1,
+      "diverted_count": 0,
+      "eligible_count": 2,
+      "delayed_count": 1
+    },
+    "fact_payments_partition_example": {
+      "row_count": 6,
+      "succeeded_captured_cents": 50000
+    }
+  },
+  "sandbox_policy": {
+    "dml_allowed": false,
+    "billing_required": false,
+    "reload_mode": "isolated_table_reload_only",
+    "maximum_bytes_billed_ceiling": 104857600
+  }
+}

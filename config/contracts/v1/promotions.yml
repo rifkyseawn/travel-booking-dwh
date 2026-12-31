@@ -1,0 +1,30 @@
+schema_version: 1
+feed: promotions
+grain: One promotional offer
+primary_key:
+  - promo_id
+columns:
+  - name: promo_id
+    type: s
+    nullable: false
+    rule: id
+    disallowed_values:
+      - NO_PROMO
+    description: Unique promotional offer identifier (NO_PROMO reserved for dimension sentinel)
+  - name: promo_code
+    type: s
+    nullable: false
+    rule: promo_code
+    disallowed_values:
+      - NO_PROMO
+    description: Unique uppercase promotional code (NO_PROMO reserved for sentinel)
+  - name: valid_from_utc
+    type: t
+    nullable: false
+    whole_seconds_only: false
+    description: Inclusive UTC start of promotion validity window
+  - name: valid_to_utc
+    type: t
+    nullable: false
+    whole_seconds_only: false
+    description: Exclusive UTC end of promotion validity window (strictly after valid_from_utc)

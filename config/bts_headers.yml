@@ -1,0 +1,83 @@
+schema_version: 1
+source_name: "US DOT Bureau of Transportation Statistics — Reporting Carrier On-Time Performance (1987-present)"
+table_id: "FGJ"
+supported_periods:
+  - "2025-01"
+
+official_endpoints:
+  "2025-01":
+    prezip_url: "https://transtats.bts.gov/PREZIP/On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2025_1.zip"
+    directory_url: "https://transtats.bts.gov/PREZIP/"
+    selector_url: "https://transtats.bts.gov/DL_SelectFields.aspx?QO_fu146_anzr=b0-gvzr&gnoyr_VQ=FGJ"
+    dictionary_url: "https://transtats.bts.gov/Fields.asp?gnoyr_VQ=FGJ"
+    expected_csv_member: "On_Time_Reporting_Carrier_On_Time_Performance_(1987_present)_2025_1.csv"
+    planning_reference_totals:
+      source: "https://www.transtats.bts.gov/HomeDrillChart_Month.asp?Sel_Year=2025"
+      observed_during_planning: "2026-12-25"
+      operations: 539747
+      cancelled: 16312
+      diverted: 1166
+      note: "Planning reasonableness check only; not a file checksum or commercial probability source."
+
+transport_policy:
+  allowed_schemes:
+    - "https"
+  allowed_hosts:
+    - "transtats.bts.gov"
+    - "www.transtats.bts.gov"
+  timeout_seconds: 30
+  max_attempts: 3
+  chunk_bytes: 1048576
+  max_retry_after_seconds: 60
+
+archive_limits:
+  max_compressed_bytes: 104857600   # 100 MiB
+  max_expanded_bytes: 536870912     # 512 MiB
+  max_expansion_ratio: 100
+
+required_fields:
+  - canonical_source: "FlightDate"
+    target: "flight_date_local"
+    normalized_aliases:
+      - "flightdate"
+  - canonical_source: "Reporting_Airline"
+    target: "airline_code"
+    normalized_aliases:
+      - "reportingairline"
+  - canonical_source: "Flight_Number_Reporting_Airline"
+    target: "flight_no"
+    normalized_aliases:
+      - "flightnumberreportingairline"
+  - canonical_source: "Origin"
+    target: "origin"
+    normalized_aliases:
+      - "origin"
+  - canonical_source: "Dest"
+    target: "destination"
+    normalized_aliases:
+      - "dest"
+  - canonical_source: "CRSDepTime"
+    target: "scheduled_dep_hhmm"
+    normalized_aliases:
+      - "crsdeptime"
+  - canonical_source: "Cancelled"
+    target: "cancelled"
+    normalized_aliases:
+      - "cancelled"
+  - canonical_source: "Diverted"
+    target: "diverted"
+    normalized_aliases:
+      - "diverted"
+  - canonical_source: "ArrDelay"
+    target: "arr_delay_min"
+    normalized_aliases:
+      - "arrdelay"
+  - canonical_source: "ArrDel15"
+    target: "arr_del15"
+    normalized_aliases:
+      - "arrdel15"
+
+rights_note:
+  policy_reference: "docs/sources.md"
+  redistribution_policy: "Keep original and transformed BTS microdata local under gitignored data/inbox/ and var/. Publish only attributed aggregate summaries, hashes, and links."
+  commercial_disclosure: "BTS supplies scheduled flights, routes, delays, and operational flags only. Bookings, customers, payments, refunds, and promotions are always synthetic (sim-v2)."

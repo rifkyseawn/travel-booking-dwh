@@ -1,0 +1,37 @@
+schema_version: 1
+feed: refunds
+grain: One final refund request
+primary_key:
+  - refund_id
+columns:
+  - name: refund_id
+    type: s
+    nullable: false
+    rule: id
+    description: Unique refund request identifier
+  - name: payment_id
+    type: s
+    nullable: false
+    rule: id
+    description: Parent successful payment attempt identifier
+  - name: requested_at_utc
+    type: t
+    nullable: false
+    whole_seconds_only: true
+    description: UTC timestamp when refund was requested
+  - name: resolved_at_utc
+    type: t
+    nullable: false
+    whole_seconds_only: true
+    description: UTC timestamp when refund reached final status
+  - name: status
+    type: s
+    nullable: false
+    enum:
+      - SUCCEEDED
+      - FAILED
+    description: Final refund resolution status
+  - name: amount_cents
+    type: l
+    nullable: false
+    description: Requested refund amount in integer USD cents (effective only when SUCCEEDED)

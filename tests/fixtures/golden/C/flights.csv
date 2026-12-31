@@ -1,0 +1,1 @@
+flight_id,flight_date_local,airline_code,flight_no,origin,destination,scheduled_dep_hhmm,cancelled,diverted,arr_delay_min,arr_del15

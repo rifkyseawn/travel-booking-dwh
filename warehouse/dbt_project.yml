@@ -1,0 +1,42 @@
+name: travel_dwh
+version: "1.0.0"
+config-version: 2
+
+profile: travel_dwh
+
+model-paths: ["models"]
+analysis-paths: ["analyses"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+vars:
+  cutoff_utc: "2025-01-13T00:00:00Z"
+  dataset_mode: "golden"
+  incremental_mode: false
+  mart_strategy: "p0_full"
+  calendar_start: "2025-01-01"
+  calendar_end: "2025-01-12"
+
+models:
+  travel_dwh:
+    staging:
+      +schema: staging
+      +materialized: view
+    dimensions:
+      +schema: dimensions
+      +materialized: table
+    facts:
+      +schema: facts
+      +materialized: incremental
+      +incremental_strategy: delete+insert
+      +on_schema_change: fail
+    intermediate:
+      +schema: intermediate
+      +materialized: table
+    marts:
+      +schema: marts
+      +materialized: table

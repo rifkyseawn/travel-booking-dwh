@@ -1,0 +1,56 @@
+schema_version: 1
+feed: flights
+grain: One scheduled flight leg
+primary_key:
+  - flight_id
+columns:
+  - name: flight_id
+    type: s
+    nullable: false
+    rule: id
+    description: Unique scheduled leg identifier (hand-authored, synthetic ordinal, or BTS canonical tuple hash)
+  - name: flight_date_local
+    type: d
+    nullable: false
+    description: Scheduled departure date in origin local calendar (no UTC conversion)
+  - name: airline_code
+    type: s
+    nullable: false
+    rule: airline_code
+    description: Uppercase reporting carrier code preserving suffixes
+  - name: flight_no
+    type: s
+    nullable: false
+    rule: digits_text
+    description: Flight number as digit text preserving leading zeros
+  - name: origin
+    type: s
+    nullable: false
+    rule: airport_code
+    description: Three-letter uppercase origin airport code
+  - name: destination
+    type: s
+    nullable: false
+    rule: airport_code
+    description: Three-letter uppercase destination airport code
+  - name: scheduled_dep_hhmm
+    type: s
+    nullable: false
+    rule: hhmm_local
+    description: Local scheduled departure time HHMM (0000-2359 or literal 2400)
+  - name: cancelled
+    type: b
+    nullable: false
+    description: True if scheduled flight leg was cancelled
+  - name: diverted
+    type: b
+    nullable: false
+    description: True if scheduled flight leg was diverted
+  - name: arr_delay_min
+    type: i
+    nullable: true
+    description: Signed arrival delay in integer minutes (negative means early; null when unknown/cancelled/diverted)
+  - name: arr_del15
+    type: b
+    nullable: true
+    description: Indicator true when arrival delay >= 15 minutes; null when delay unknown

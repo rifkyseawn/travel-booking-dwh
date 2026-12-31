@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "batch_id": "B",
+  "source_system": "GOLDEN",
+  "cutoff_utc": "2025-01-14T00:00:00Z",
+  "scheduled_at_utc": "2025-01-14T00:00:00Z",
+  "delivered_at_utc": "2025-01-14T00:00:00Z",
+  "received_at_utc": "2025-01-13T08:00:00Z",
+  "period_start": "2025-01-13",
+  "period_end": "2025-01-13",
+  "replaces_batch_id": null
+}

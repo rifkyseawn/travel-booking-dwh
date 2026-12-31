@@ -1,0 +1,25 @@
+version: 2
+
+sources:
+  - name: raw
+    schema: raw
+    description: Native raw relations loaded into the private candidate DuckDB from frozen manifest Parquet inputs.
+    tables:
+      - name: raw_flights
+        description: Physical landed rows for the flights feed (lossless text business columns + metadata envelope).
+      - name: raw_customer_versions
+        description: Physical landed rows for the customer_versions feed.
+      - name: raw_promotions
+        description: Physical landed rows for the promotions feed.
+      - name: raw_bookings
+        description: Physical landed rows for the bookings feed.
+      - name: raw_payments
+        description: Physical landed rows for the payments feed.
+      - name: raw_refunds
+        description: Physical landed rows for the refunds feed.
+      - name: raw_booking_events
+        description: Physical landed rows for the booking_events feed.
+      - name: raw_dispositions
+        description: Deterministic admission disposition log keyed by (batch_id, feed, source_file, source_row_number).
+      - name: raw_impact
+        description: Impacted business keys and partition days for incremental and backfill builds.

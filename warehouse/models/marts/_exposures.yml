@@ -1,0 +1,45 @@
+version: 2
+
+exposures:
+  - name: dashboard_overview_tab
+    label: "Dashboard: Overview"
+    type: dashboard
+    maturity: medium
+    description: Offline HTML Overview tab answering why net collected changed across booking cohorts (BR01, BR02, K01, K02, K05, K06, K07, K11, K12).
+    owner:
+      name: travel_dwh_portfolio
+      email: portfolio@example.invalid
+    depends_on:
+      - ref('mart_booking_cohort_daily')
+      - ref('mart_refund_impact')
+      - ref('int_booking_economics')
+      - ref('fact_bookings')
+      - ref('dim_customer')
+      - ref('dim_promotion')
+
+  - name: dashboard_payments_refunds_tab
+    label: "Dashboard: Payments & Refunds"
+    type: dashboard
+    maturity: medium
+    description: Offline HTML Payments & Refunds tab explaining negative daily cashflow, payment retry rates, refund resolution hours, and P2 fan-out (BR02, BR03, K03, K04, K08).
+    owner:
+      name: travel_dwh_portfolio
+      email: portfolio@example.invalid
+    depends_on:
+      - ref('mart_cashflow_daily')
+      - ref('mart_payment_daily')
+      - ref('fact_payments')
+      - ref('fact_refunds')
+
+  - name: dashboard_flight_operations_tab
+    label: "Dashboard: Flight Operations"
+    type: dashboard
+    maturity: medium
+    description: Offline HTML Flight Operations tab tracking leg-grain cancellations, eligible arrival delays, and refund incidence by flight outcome (BR04, K06, K09, K10).
+    owner:
+      name: travel_dwh_portfolio
+      email: portfolio@example.invalid
+    depends_on:
+      - ref('mart_flight_daily')
+      - ref('mart_refund_impact')
+      - ref('fact_flight_operations')

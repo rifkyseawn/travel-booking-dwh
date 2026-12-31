@@ -1,0 +1,20 @@
+# Dimensional Model, Schema Contracts, and Lineage
+
+> This page describes the schema registry, dimensional relationships, derivations, and dbt build rules implemented in this repository.
+
+## Warehouse Layer Map (33 dbt Models · 16 Singular Tests · 3 Exposures)
+
+| Layer | Materialization | Models | Contract & Tests |
+|---|---|---|---|
+| **Staging** | View (`staging.*`) | 7 raw-envelope views (`stg_*`) + 7 admitted winner views (`src_*`) in [`warehouse/models/staging/`](../warehouse/models/staging/) | [`_sources.yml`](../warehouse/models/staging/_sources.yml), [`_staging.yml`](../warehouse/models/staging/_staging.yml) |
+| **Dimensions** | Table (`dimensions.*`) | [`dim_date`](../warehouse/models/dimensions/dim_date.sql), [`dim_customer`](../warehouse/models/dimensions/dim_customer.sql) (SCD2), [`dim_airline`](../warehouse/models/dimensions/dim_airline.sql), [`dim_airport`](../warehouse/models/dimensions/dim_airport.sql), [`dim_promotion`](../warehouse/models/dimensions/dim_promotion.sql) (`NO_PROMO` sentinel), [`dim_payment_method`](../warehouse/models/dimensions/dim_payment_method.sql) | [`_dimensions.yml`](../warehouse/models/dimensions/_dimensions.yml), `test_t05_*`, `test_t12_*`, `test_t13_*` |
+| **Atomic Facts** | Incremental `delete+insert` (`facts.*`) | [`fact_flight_operations`](../warehouse/models/facts/fact_flight_operations.sql), [`fact_bookings`](../warehouse/models/facts/fact_bookings.sql), [`fact_payments`](../warehouse/models/facts/fact_payments.sql), [`fact_refunds`](../warehouse/models/facts/fact_refunds.sql), [`fact_booking_status_events`](../warehouse/models/facts/fact_booking_status_events.sql) | [`_facts.yml`](../warehouse/models/facts/_facts.yml), `test_t06_*`..`test_t11_*`, `test_t14_*`, `test_t15_*` |
+| **Intermediate** | Table / Incremental (`intermediate.*`) | [`int_capture_by_booking`](../warehouse/models/intermediate/int_capture_by_booking.sql), [`int_refund_by_booking`](../warehouse/models/intermediate/int_refund_by_booking.sql), [`int_booking_economics`](../warehouse/models/intermediate/int_booking_economics.sql) | [`_intermediate.yml`](../warehouse/models/intermediate/_intermediate.yml), [`test_t16_booking_economics_balance.sql`](../warehouse/tests/test_t16_booking_economics_balance.sql) |
+| **Serving Marts** | Table (`marts.*`, P1 partition replace in ) | [`mart_booking_cohort_daily`](../warehouse/models/marts/mart_booking_cohort_daily.sql), [`mart_cashflow_daily`](../warehouse/models/marts/mart_cashflow_daily.sql), [`mart_payment_daily`](../warehouse/models/marts/mart_payment_daily.sql), [`mart_flight_daily`](../warehouse/models/marts/mart_flight_daily.sql), [`mart_refund_impact`](../warehouse/models/marts/mart_refund_impact.sql) | [`_marts.yml`](../warehouse/models/marts/_marts.yml), [`_exposures.yml`](../warehouse/models/marts/_exposures.yml), `test_t02_*`, `test_t15_*`, `test_t16_*` |
+| **Run Health** | Private reporter scratch DB | `mart_run_health` built strictly outside the business DB by [`src/travel_dwh/report/health.py`](../src/travel_dwh/report/health.py) | [`tests/integration/test_dashboard_and_health.py`](../tests/integration/test_dashboard_and_health.py) |
+
+## Key Design Invariants
+
+- **Anti-fan-out spine:** Capture totals (`int_capture_by_booking`) and refund totals (`int_refund_by_booking`) are aggregated separately by `booking_id` before left-joining onto `fact_bookings` inside `int_booking_economics`. The deliberate many-to-many bad join is isolated solely inside [`warehouse/analyses/fanout_demo.sql`](../warehouse/analyses/fanout_demo.sql).
+- **Exact SCD2 as-of lookup:** `fact_bookings` matches `dim_customer` on `valid_from_utc <= booked_at_utc < valid_to_utc` (or open `valid_to_utc IS NULL`), preserving `C1`'s transition from `BASIC` (`B1`) to `GOLD` (`B5`) exact to 1 microsecond.
+- **Independent DuckDB/Python key parity:** Surrogate keys (`*_sk`) use identical canonical UTF-8 JSON array SHA-256 hashing across [`warehouse/macros/canonical.sql`](../warehouse/macros/canonical.sql) and [`src/travel_dwh/identity.py`](../src/travel_dwh/identity.py).

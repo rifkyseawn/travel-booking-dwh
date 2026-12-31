@@ -1,0 +1,35 @@
+schema_version: 1
+feed: booking_events
+grain: One booking status transition
+primary_key:
+  - event_id
+columns:
+  - name: event_id
+    type: s
+    nullable: false
+    rule: id
+    description: Unique booking status event identifier
+  - name: booking_id
+    type: s
+    nullable: false
+    rule: id
+    description: Parent booking identifier
+  - name: occurred_at_utc
+    type: t
+    nullable: false
+    whole_seconds_only: true
+    description: UTC timestamp when status transition occurred
+  - name: event_type
+    type: s
+    nullable: false
+    enum:
+      - CREATED
+      - PAID
+      - EXPIRED
+      - CANCELLED
+    description: Lifecycle transition type
+  - name: sequence_no
+    type: i
+    nullable: false
+    min_value: 1
+    description: One-based contiguous per-booking event sequence number

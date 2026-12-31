@@ -1,0 +1,165 @@
+name: P0 Offline Verification Gate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: p0-gate-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  UV_LOCKED: "1"
+  UV_PYTHON_DOWNLOADS: "never"
+  DBT_SEND_ANONYMOUS_USAGE_STATS: "false"
+  DBT_VERSION_CHECK: "false"
+
+jobs:
+  p0-gate:
+    name: P0 gate (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Set up pinned uv and x64 Python 3.11
+        uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5
+        with:
+          version: "0.14.0"
+          python-version: "3.11"
+          enable-cache: true
+          cache-dependency-glob: "uv.lock"
+
+      - name: Sync locked environment
+        shell: bash
+        run: |
+          uv sync --locked
+          uv lock --check
+
+      - name: Lint Python sources and tests
+        shell: bash
+        run: uv run --locked --offline ruff check .
+
+      - name: Run full offline P0 pytest suite with JUnit output
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/travel-dwh-ci/artifacts"
+          uv run --locked --offline pytest -q --junitxml="$RUNNER_TEMP/travel-dwh-ci/artifacts/junit.xml"
+
+      - name: Run offline golden lifecycle, backfill parity, and small synthetic replay
+        shell: bash
+        run: |
+          set -euo pipefail
+          CI_DATA_ROOT="$RUNNER_TEMP/travel-dwh-ci/var"
+          CI_HTML="$RUNNER_TEMP/travel-dwh-ci/exports/golden.html"
+          mkdir -p "$CI_DATA_ROOT" "$RUNNER_TEMP/travel-dwh-ci/exports"
+
+          uv run --locked --offline travel-dwh --data-root "$CI_DATA_ROOT" doctor
+          uv run --locked --offline travel-dwh --data-root "$CI_DATA_ROOT" --output "$CI_HTML" demo
+          uv run --locked --offline travel-dwh --data-root "$CI_DATA_ROOT" verify --dataset golden --compare-full
+          uv run --locked --offline travel-dwh --data-root "$CI_DATA_ROOT" backfill --dataset golden --from 2025-01-01 --to 2025-01-10
+          uv run --locked --offline travel-dwh --data-root "$CI_DATA_ROOT" verify --dataset golden --compare-full
+          uv run --locked --offline travel-dwh --data-root "$CI_DATA_ROOT" --output "$CI_HTML" report --dataset golden
+
+          uv run --locked --offline travel-dwh --data-root "$CI_DATA_ROOT" run --mode synthetic --preset small --seed 42 --dataset syn42
+          uv run --locked --offline travel-dwh --data-root "$CI_DATA_ROOT" run --mode synthetic --preset small --seed 42 --dataset syn42
+          uv run --locked --offline travel-dwh --data-root "$CI_DATA_ROOT" verify --dataset syn42 --compare-full
+
+      - name: Stage allowlisted diagnostics and enforce T28 redaction scan
+        if: always()
+        shell: bash
+        run: |
+          uv run --locked --offline python - <<'PY'
+          import json
+          import os
+          import shutil
+          import sys
+          from pathlib import Path
+
+          from travel_dwh.batch.journal import redact_text
+          from travel_dwh.report.render import scan_artifact_hygiene_t28
+
+          runner_temp = Path(os.environ["RUNNER_TEMP"]) / "travel-dwh-ci"
+          data_root = runner_temp / "var" / "datasets" / "golden"
+          stage = runner_temp / "upload-stage"
+          if stage.exists():
+              shutil.rmtree(stage)
+          stage.mkdir(parents=True, exist_ok=True)
+
+          # Allowlisted small diagnostics only (zero DuckDB databases, zero raw CSV/Parquet, zero BTS).
+          junit = runner_temp / "artifacts" / "junit.xml"
+          if junit.is_file():
+              (stage / "junit.xml").write_text(
+                  redact_text(junit.read_text(encoding="utf-8", errors="replace")) or "",
+                  encoding="utf-8",
+              )
+
+          review = Path("docs/review-example.md")
+          if review.is_file():
+              shutil.copy2(review, stage / "review-example.md")
+
+          if data_root.is_dir():
+              current_ptr = data_root / "current.json"
+              if current_ptr.is_file():
+                  ptr = json.loads(current_ptr.read_text(encoding="utf-8"))
+                  rel_id = ptr.get("release_id")
+                  if rel_id:
+                      ev_dir = data_root / "releases" / rel_id / "evidence"
+                      for name in ("checks.json", "reconciliation.json", "business_digest.json"):
+                          src = ev_dir / name
+                          if src.is_file():
+                              (stage / name).write_text(
+                                  redact_text(src.read_text(encoding="utf-8")) or "",
+                                  encoding="utf-8",
+                              )
+
+              # Latest dbt build manifest/run_results (redacted)
+              runs = sorted((data_root / "runs").glob("*/evidence/dbt/02_build"), reverse=True)
+              if runs:
+                  for name in ("manifest.json", "run_results.json"):
+                      src = runs[0] / name
+                      if src.is_file():
+                          (stage / f"dbt_{name}").write_text(
+                              redact_text(src.read_text(encoding="utf-8")) or "",
+                              encoding="utf-8",
+                          )
+
+          # Enforce T28 hygiene scan before permitting artifact upload.
+          forbidden_ext = {".duckdb", ".wal", ".parquet", ".csv", ".zip"}
+          extras = []
+          for item in sorted(stage.rglob("*")):
+              if item.is_file():
+                  if item.suffix.lower() in forbidden_ext:
+                      print(f"T28 BLOCK: forbidden file type in upload stage: {item.name}", file=sys.stderr)
+                      sys.exit(5)
+                  extras.append((item.name, item.read_text(encoding="utf-8", errors="replace")))
+
+          html_file = runner_temp / "exports" / "golden.html"
+          html_bytes = html_file.read_bytes() if html_file.is_file() else b"<html></html>"
+          ok, findings = scan_artifact_hygiene_t28(html_bytes, extra_texts=extras)
+          if not ok:
+              print(f"T28 BLOCK: artifact upload suppressed due to hygiene findings: {findings}", file=sys.stderr)
+              shutil.rmtree(stage)
+              sys.exit(5)
+          print(f"T28 PASS: {len(extras)} allowlisted diagnostic files cleared for upload.")
+          PY
+
+      - name: Upload allowlisted diagnostics (7-day retention)
+        if: success()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: p0-diagnostics-${{ matrix.os }}
+          path: ${{ runner.temp }}/travel-dwh-ci/upload-stage
+          retention-days: 7
+          if-no-files-found: error

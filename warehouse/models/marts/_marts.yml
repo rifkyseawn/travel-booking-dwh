@@ -1,0 +1,254 @@
+version: 2
+
+models:
+  - name: mart_booking_cohort_daily
+    description: Daily booking cohort financial summary at booking_date_utc x origin x destination x airline_code grain. Supports K01, K02, K05, K06 (cohort), K07, and K12.
+    columns:
+      - name: booking_date_utc
+        description: UTC booking creation date foreign key to dim_date.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_day
+      - name: origin
+        description: Origin airport code.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_airport')
+                field: airport_code
+      - name: destination
+        description: Destination airport code.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_airport')
+                field: airport_code
+      - name: airline_code
+        description: Reporting carrier code.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_airline')
+                field: airline_code
+      - name: booking_count
+        description: Created bookings in cohort group (BIGINT).
+        data_tests:
+          - not_null
+      - name: paid_count
+        description: Ever-paid bookings in cohort group (BIGINT).
+        data_tests:
+          - not_null
+      - name: paid_cents
+        description: Captured cents for cohort bookings (BIGINT).
+        data_tests:
+          - not_null
+      - name: refund_cents
+        description: Cumulative successful refund cents through cutoff for cohort bookings (BIGINT).
+        data_tests:
+          - not_null
+      - name: net_cents
+        description: Net collected cents (paid_cents - refund_cents). Not OTA revenue or profit.
+        data_tests:
+          - not_null
+      - name: refunded_paid_count
+        description: Paid bookings with >=1 successful refund (BIGINT).
+        data_tests:
+          - not_null
+
+  - name: mart_cashflow_daily
+    description: Daily signed cash movement summary at transaction_date_utc x method grain via UNION ALL of capture and refund resolution movements. Supports K03 and K08.
+    columns:
+      - name: transaction_date_utc
+        description: UTC movement date (payment attempt date for captures, refund resolution date for refunds).
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_day
+      - name: method
+        description: Payment method (inherited from parent payment for refunds).
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_payment_method')
+                field: method
+      - name: capture_cents
+        description: Positive captured cents on this transaction date.
+        data_tests:
+          - not_null
+      - name: refund_cents
+        description: Positive magnitude of successful refunds resolved on this transaction date.
+        data_tests:
+          - not_null
+      - name: net_flow_cents
+        description: Signed daily net cash flow (capture_cents - refund_cents; may be negative).
+        data_tests:
+          - not_null
+      - name: successful_refund_count
+        description: Count of successful refund requests resolved on this date (denominator for K08).
+        data_tests:
+          - not_null
+      - name: resolution_seconds
+        description: Summed elapsed seconds for successful refunds resolved on this date (numerator for K08).
+        data_tests:
+          - not_null
+
+  - name: mart_payment_daily
+    description: Daily final payment attempt summary at attempt_date_utc x method grain including failed attempts. Supports K04.
+    columns:
+      - name: attempt_date_utc
+        description: UTC attempt date foreign key to dim_date.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_day
+      - name: method
+        description: Payment method foreign key to dim_payment_method.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_payment_method')
+                field: method
+      - name: attempt_count
+        description: Total final attempts (success + failed).
+        data_tests:
+          - not_null
+      - name: success_count
+        description: Successful capture count.
+        data_tests:
+          - not_null
+      - name: failed_count
+        description: Failed attempt count.
+        data_tests:
+          - not_null
+      - name: captured_cents
+        description: Captured cents on successful attempts.
+        data_tests:
+          - not_null
+
+  - name: mart_flight_daily
+    description: Daily scheduled flight operations summary at flight_date_local x origin x destination x airline_code grain including unbooked legs. Supports K09 and K10.
+    columns:
+      - name: flight_date_local
+        description: Origin local scheduled departure date foreign key to dim_date.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_day
+      - name: origin
+        description: Origin airport code.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_airport')
+                field: airport_code
+      - name: destination
+        description: Destination airport code.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_airport')
+                field: airport_code
+      - name: airline_code
+        description: Reporting carrier code.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_airline')
+                field: airline_code
+      - name: flight_count
+        description: Scheduled legs including zero-booking flights (denominator for K09).
+        data_tests:
+          - not_null
+      - name: cancelled_count
+        description: Cancelled legs (numerator for K09).
+        data_tests:
+          - not_null
+      - name: diverted_count
+        description: Diverted legs.
+        data_tests:
+          - not_null
+      - name: eligible_count
+        description: Non-cancelled, non-diverted legs with known arrival delay (denominator for K10).
+        data_tests:
+          - not_null
+      - name: delayed_count
+        description: Eligible legs with signed arr_delay_min >= 15 (numerator for K10).
+        data_tests:
+          - not_null
+
+  - name: mart_refund_impact
+    description: Paid booking detail projection linking stable customer_id, both date roles, flight outcome, and refund amounts (grain 1 row per paid booking_id). Supports K06 (by outcome) and K11 (repeat customer rate).
+    columns:
+      - name: booking_id
+        description: Paid booking primary key.
+        data_tests:
+          - not_null
+          - unique
+          - relationships:
+              arguments:
+                to: ref('fact_bookings')
+                field: booking_id
+      - name: customer_id
+        description: Stable customer identifier for exact K11 repeat customer recomputation at any filter scope.
+        data_tests:
+          - not_null
+      - name: flight_id
+        description: Foreign key to fact_flight_operations.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('fact_flight_operations')
+                field: flight_id
+      - name: booking_date_utc
+        description: UTC booking creation date.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_day
+      - name: flight_date_local
+        description: Local scheduled flight departure date.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_day
+      - name: outcome
+        description: Exclusive leg outcome category (CANCELLED, DIVERTED, UNKNOWN, DELAYED, ON_TIME).
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["CANCELLED", "DIVERTED", "UNKNOWN", "DELAYED", "ON_TIME"]
+      - name: paid_cents
+        description: Captured cents for this paid booking.
+        data_tests:
+          - not_null
+      - name: refund_cents
+        description: Cumulative successful refund cents through cutoff.
+        data_tests:
+          - not_null
+      - name: has_refund
+        description: True iff booking has >=1 successful refund.
+        data_tests:
+          - not_null

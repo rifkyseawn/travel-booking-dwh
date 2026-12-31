@@ -1,0 +1,2 @@
+payment_id,booking_id,method,attempted_at_utc,status,requested_cents,captured_cents
+P2,B1,CARD,2025-01-01T09:02:00Z,SUCCEEDED,10000,10000

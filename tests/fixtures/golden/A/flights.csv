@@ -1,0 +1,4 @@
+flight_id,flight_date_local,airline_code,flight_no,origin,destination,scheduled_dep_hhmm,cancelled,diverted,arr_delay_min,arr_del15
+F1,2025-01-10,AX,0101,JFK,ORD,0900,false,false,30,true
+F2,2025-01-11,AX,0102,ORD,BOS,1100,true,false,,
+F3,2025-01-12,BY,0201,LAX,SEA,1300,false,false,0,false
