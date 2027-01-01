@@ -23,7 +23,7 @@ jobs:
   p0-gate:
     name: P0 gate (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
@@ -31,13 +31,18 @@ jobs:
 
     steps:
       - name: Check out repository
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Set up pinned uv and x64 Python 3.11
-        uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5
+      - name: Set up x64 Python 3.11
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+          architecture: "x64"
+
+      - name: Set up pinned uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           version: "0.14.0"
-          python-version: "3.11"
           enable-cache: true
           cache-dependency-glob: "uv.lock"
 
@@ -49,13 +54,94 @@ jobs:
 
       - name: Lint Python sources and tests
         shell: bash
-        run: uv run --locked --offline ruff check .
+        run: uv run --locked --offline --no-sync ruff check .
 
       - name: Run full offline P0 pytest suite with JUnit output
         shell: bash
         run: |
-          mkdir -p "$RUNNER_TEMP/travel-dwh-ci/artifacts"
-          uv run --locked --offline pytest -q --junitxml="$RUNNER_TEMP/travel-dwh-ci/artifacts/junit.xml"
+          set -euo pipefail
+          ART_DIR="$RUNNER_TEMP/travel-dwh-ci/artifacts"
+          mkdir -p "$ART_DIR"
+
+          SHARD_1=(
+            tests/test_bootstrap.py
+            tests/unit/test_config_and_doctor.py
+            tests/unit/test_contracts_and_identity.py
+            tests/unit/test_golden_fixtures.py
+            tests/unit/test_raw_controls.py
+            tests/unit/test_synthetic_generator.py
+            tests/integration/test_landing_and_manifests.py
+            tests/integration/test_admission.py
+            tests/integration/test_freshness_and_quarantine.py
+            tests/integration/test_lock_and_journal.py
+            tests/integration/test_scale_controls.py
+            tests/integration/test_synthetic_small.py
+            tests/regression/test_recovery_and_rollback.py
+            tests/regression/test_quality_gate.py
+            tests/regression/test_public_package.py
+          )
+          SHARD_2=(
+            tests/integration/test_dbt_binding.py
+            tests/integration/test_dimensions.py
+            tests/integration/test_facts.py
+            tests/integration/test_booking_economics.py
+            tests/integration/test_financial_marts.py
+            tests/integration/test_operations_marts.py
+            tests/regression/test_reconciliation_and_fanout.py
+            tests/regression/test_verify_and_backfill.py
+          )
+          SHARD_3=(
+            tests/integration/test_publication_boundary.py
+            tests/integration/test_dashboard_and_health.py
+            tests/integration/test_review_generator.py
+            tests/integration/test_cli_demo_run_report.py
+            tests/integration/test_cloud_export.py
+            tests/integration/test_looker_parity.py
+          )
+          SHARD_4=(
+            tests/integration/test_bts_adapter.py
+            tests/integration/test_scheduled_stages.py
+            tests/regression/test_incremental_impact.py
+            tests/regression/test_partition_replace.py
+            tests/regression/test_benchmarks.py
+          )
+
+          # Verify all discovered test files are assigned to exactly one shard (zero tests skipped).
+          uv run --locked --offline --no-sync python - "${SHARD_1[@]}" "${SHARD_2[@]}" "${SHARD_3[@]}" "${SHARD_4[@]}" <<'PY'
+          import sys
+          from pathlib import Path
+
+          listed = [Path(p).as_posix() for p in sys.argv[1:]]
+          discovered = sorted(p.as_posix() for p in Path("tests").rglob("test_*.py"))
+          assert len(listed) == len(set(listed)), "Duplicate test file across CI shards."
+          assert sorted(listed) == discovered, (
+              f"CI shard mismatch: missing={sorted(set(discovered) - set(listed))}, "
+              f"extra={sorted(set(listed) - set(discovered))}"
+          )
+          print(f"Shard coverage verified: {len(discovered)} test files across 4 shards.")
+          PY
+
+          uv run --locked --offline --no-sync pytest -q --junitxml="$ART_DIR/junit-1.xml" "${SHARD_1[@]}" > "$ART_DIR/shard-1.log" 2>&1 &
+          p1=$!
+          uv run --locked --offline --no-sync pytest -q --junitxml="$ART_DIR/junit-2.xml" "${SHARD_2[@]}" > "$ART_DIR/shard-2.log" 2>&1 &
+          p2=$!
+          uv run --locked --offline --no-sync pytest -q --junitxml="$ART_DIR/junit-3.xml" "${SHARD_3[@]}" > "$ART_DIR/shard-3.log" 2>&1 &
+          p3=$!
+          uv run --locked --offline --no-sync pytest -q --junitxml="$ART_DIR/junit-4.xml" "${SHARD_4[@]}" > "$ART_DIR/shard-4.log" 2>&1 &
+          p4=$!
+
+          rc=0
+          for idx in 1 2 3 4; do
+            eval "pid=\$p$idx"
+            if wait "$pid"; then
+              echo "=== Shard $idx: PASS ==="
+            else
+              echo "=== Shard $idx: FAIL ==="
+              rc=1
+            fi
+            cat "$ART_DIR/shard-$idx.log"
+          done
+          exit "$rc"
 
       - name: Run offline golden lifecycle, backfill parity, and small synthetic replay
         shell: bash
@@ -80,7 +166,11 @@ jobs:
         if: always()
         shell: bash
         run: |
-          uv run --locked --offline python - <<'PY'
+          if [ ! -d ".venv" ]; then
+            echo "Skipping diagnostics staging because .venv was not initialized."
+            exit 0
+          fi
+          uv run --locked --offline --no-sync python - <<'PY'
           import json
           import os
           import shutil
@@ -98,12 +188,13 @@ jobs:
           stage.mkdir(parents=True, exist_ok=True)
 
           # Allowlisted small diagnostics only (zero DuckDB databases, zero raw CSV/Parquet, zero BTS).
-          junit = runner_temp / "artifacts" / "junit.xml"
-          if junit.is_file():
-              (stage / "junit.xml").write_text(
-                  redact_text(junit.read_text(encoding="utf-8", errors="replace")) or "",
-                  encoding="utf-8",
-              )
+          art_dir = runner_temp / "artifacts"
+          if art_dir.is_dir():
+              for junit in sorted(art_dir.glob("junit*.xml")):
+                  (stage / junit.name).write_text(
+                      redact_text(junit.read_text(encoding="utf-8", errors="replace")) or "",
+                      encoding="utf-8",
+                  )
 
           review = Path("docs/review-example.md")
           if review.is_file():
@@ -146,7 +237,9 @@ jobs:
                   extras.append((item.name, item.read_text(encoding="utf-8", errors="replace")))
 
           html_file = runner_temp / "exports" / "golden.html"
-          html_bytes = html_file.read_bytes() if html_file.is_file() else b"<html></html>"
+          if not html_file.is_file():
+              html_file = Path("dashboard/index.html")
+          html_bytes = html_file.read_bytes()
           ok, findings = scan_artifact_hygiene_t28(html_bytes, extra_texts=extras)
           if not ok:
               print(f"T28 BLOCK: artifact upload suppressed due to hygiene findings: {findings}", file=sys.stderr)
@@ -157,7 +250,7 @@ jobs:
 
       - name: Upload allowlisted diagnostics (7-day retention)
         if: success()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: p0-diagnostics-${{ matrix.os }}
           path: ${{ runner.temp }}/travel-dwh-ci/upload-stage
